@@ -12,3 +12,5 @@ https://anhjob.github.io/bai_giang_tin_hoc_2627/K7/K7_1_B01_Video.html
 
 ## CHỦ ĐỀ 1:  MÁY TÍNH VÀ CỘNG ĐỒNG
 - Bài 1. Thiết bị vào – ra cơ bản cho máy tính và cá nhân
+
+
