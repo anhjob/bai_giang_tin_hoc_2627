@@ -65,6 +65,8 @@ async function loadTabData(tabId) {
             </td>
             <td class="text-center">
                 ${item.cauhoi ? `<a class="btn btn-sm btn-warning" href="${item.cauhoi}" target="_blank">❓Câu hỏi</a>` : '--'}
+            
+                ${item.cauhoi2 ? `<a class="btn btn-sm btn-warning" href="${item.cauhoi2}" target="_blank">❓Game</a>` : '--'}
             </td>
         `;
 
