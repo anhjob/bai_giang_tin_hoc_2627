@@ -31,7 +31,8 @@ window.DB = {
         { ten_bai: "K9_B05. Tìm hiểu phần mềm mô phỏng", ngay_tao: "2026-11-01", link: "./K9/K9_4_B05.pdf" ,youtube: "", cauhoi: "./K9/K9_4_B05_Cauhoi.html" },
         { ten_bai: "K9_B06. Thực hành: Sử dụng phần mềm mô phỏng", ngay_tao: "2026-11-10", link: "./K9/K9_4_B06.pdf" ,youtube: "./K9/K9_4_B06_Video.html", cauhoi: "./K9/K9_4_B06_Cauhoi.html" },
         { ten_bai: "K9_B07. Trình bày thông tin trong trao đổi và hợp tác", ngay_tao: "2026-11-15", link: "./K9/K9_4_B07.pdf" ,youtube: "", cauhoi: "./K9/K9_4_B07_Cauhoi.html", cauhoi2: "./K9/K9_4_B07_Cau_hoi_vuot_me_cung.html" },
-
+        { ten_bai: "K9_B08. Thực hành: Sử dụng công cụ trực quan trình bày thông tin", ngay_tao: "2026-11-20", link: "./K9/K9_4_B08.pdf" ,youtube: "./K9/K9_4_B08_Video.html", cauhoi: "./K9/K9_4_B08_Cauhoi.html" },
+        
     ],
 
     K6: [],
