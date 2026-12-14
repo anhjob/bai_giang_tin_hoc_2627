@@ -14,6 +14,8 @@ window.DB = {
         { ten_bai: "👉K7. Chủ đề 4. Ứng dụng Tin học", ngay_tao: "--", link: "" ,youtube: "" },
         { ten_bai: "K7_B06. Làm quen với phần mềm bảng tính", ngay_tao: "2026-11-10", link: "./K7/K7_4_B06.pdf" ,youtube: "./K7/K7_4_B06_Video.html", cauhoi: "./K7/K7_4_B06_Cauhoi.html" },
         { ten_bai: "K7_B07. Tính toán tự động trên bảng tính", ngay_tao: "2026-11-15", link: "./K7/K7_4_B07.pdf" ,youtube: "", cauhoi: "./K7/K7_4_B07_Cauhoi.html", cauhoi2: "./K7/K7_4_B07_Cau_hoi_vuot_me_cung.html" },
+
+        { ten_bai: "K7. Chủ đề 5. Thực hành: Sử dụng phần mềm bảng tính", ngay_tao: "--", link: "" ,youtube: "" },
     ],
 
     K9: [
