@@ -1,0 +1,728 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Pac-Quiz – Ôn tập</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>
+:root{--page:#e4e8f5;--cab:#060818;--wall:#4f6dff;--yel:#ffd23f;--txt:#f1f3ff;--mut:#9aa3d6;--ok:#2fd27a;--bad:#ff5a6e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#02030a}}
+:root[data-theme="dark"]{--page:#02030a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--page);font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--txt)}
+.cab{max-width:760px;margin:0 auto;padding:12px;background:var(--cab);min-height:100vh}
+h1{margin:0 0 8px;font:900 28px/1 "Arial Black",Impact,sans-serif;color:var(--yel);letter-spacing:1px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:14px;color:var(--mut);margin-bottom:8px}
+.hud b{color:var(--txt);font-size:16px}
+.stage{position:relative;width:100%}
+canvas{display:block;width:100%;height:auto;border-radius:6px;border:2px solid var(--wall)}
+.ov{display:none;position:absolute;inset:0;background:rgba(4,5,16,.9);align-items:center;justify-content:center;padding:10px;overflow:auto;border-radius:6px}
+.ov.show{display:flex}
+.panel{width:100%;max-width:420px;text-align:center}
+.panel h2{margin:0 0 8px;font:900 26px "Arial Black",Impact,sans-serif;color:var(--yel)}
+.panel p{margin:6px 0;line-height:1.45}
+.sm{font-size:13px;color:var(--mut)}.err{color:var(--bad)}
+.q{text-align:left;font-size:16px;font-weight:600;margin:0 0 10px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:8px;border:2px solid #2a3470;background:#0e1438;color:var(--txt);font-size:15px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--wall)}
+.opt.ok{border-color:var(--ok);background:#0f3a28}.opt.bad{border-color:var(--bad);background:#40141e}
+.fb{text-align:left;font-size:14px;line-height:1.45;margin:8px 0;padding:8px 10px;border-left:4px solid var(--wall);background:#0e1438}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
+button.btn,label.btn{display:inline-block;padding:10px 18px;margin:4px;border:0;border-radius:8px;background:var(--yel);color:#1a1500;font:700 15px inherit;font-family:inherit;cursor:pointer;touch-action:manipulation}
+button.btn.alt,label.btn.alt{background:#1b2468;color:var(--txt)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;margin-top:8px}
+#msg{min-height:22px;margin-top:6px;font-size:14px;color:var(--yel);text-align:center}
+#src{font-size:12px;color:var(--mut);margin-left:6px}
+.pad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,54px);gap:6px;justify-content:center;margin-top:10px}
+.pad button{border:0;border-radius:10px;background:#1b2468;color:var(--txt);font-size:22px;touch-action:manipulation;cursor:pointer}
+.pad .u{grid-column:2}
+.play{display:flex;gap:16px;align-items:flex-start}
+.play .stage{flex:0 1 456px;min-width:0}
+.side{flex:1 1 190px;min-width:180px;display:flex;flex-direction:column;align-items:center}
+.side #msg{width:100%;min-height:64px;margin:0 0 8px;text-align:left}
+.side .pad{margin-top:0}
+.side .bar{flex-direction:column;align-items:stretch;width:100%}
+.side .bar .btn{margin:4px 0;text-align:center}
+.side .sm{text-align:center;margin:8px 0 0}
+@media(max-width:640px){.play{flex-direction:column;align-items:stretch}.play .stage{flex:none}.side #msg{min-height:44px;text-align:center}}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;padding:9px;border:0;border-radius:8px;background:#0e1438;color:var(--mut);font:700 15px inherit;font-family:inherit;cursor:pointer}
+.tabs button.on{background:var(--yel);color:#1a1500}
+.ch{margin:16px 0 6px;font-size:18px;color:var(--yel)}
+.row{display:grid;grid-template-columns:1.2fr 1.2fr 96px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.row output{text-align:right;font-weight:700}
+.row input{width:100%;accent-color:var(--yel)}
+button.btn.alt.on{background:var(--yel);color:#1a1500}
+#prev{display:block;width:228px;max-width:100%;height:auto;border:2px solid var(--wall);border-radius:6px;margin:6px 0}
+select{width:100%;background:#0e1438;color:var(--txt);border:2px solid #2a3470;border-radius:8px;padding:6px;font-size:14px}
+textarea{width:100%;background:#0e1438;color:var(--txt);border:2px solid #2a3470;border-radius:8px;padding:8px;font:14px/1.4 Consolas,monospace;resize:vertical}
+#hintPrev{border:1px dashed var(--mut);border-radius:8px;padding:8px;margin:6px 0;font-size:13px;color:var(--mut);text-align:center;min-height:36px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main class="cab">
+  <h1>Pac-Quiz</h1>
+  
+  
+  <div class="hud"><span>Điểm <b id="sc">0</b></span><span>Mạng <b id="lv">♥♥♥</b></span><span>Trái cây còn <b id="fr">5</b></span><span>Kỷ lục <b id="hi">900</b></span></div>
+  <div class="play">
+  <div class="stage"><canvas id="cv" width="456" height="504" aria-label="Mê cung"></canvas><div id="ov" class="ov"></div></div>
+  <aside class="side">
+  <div id="msg" role="status"></div>
+  <div class="pad" aria-label="Nút điều khiển">
+    <button class="u" data-d="3" aria-label="Lên">▲</button><button data-d="2" aria-label="Trái" style="grid-row:2;grid-column:1">◀</button>
+    <button data-d="1" aria-label="Xuống" style="grid-row:2;grid-column:2">▼</button><button data-d="0" aria-label="Phải" style="grid-row:2;grid-column:3">▶</button>
+  </div>
+  <div class="bar">
+    <button class="btn alt" id="bNew">Chơi mới</button>
+    <button class="btn alt" id="bPause">Tạm dừng (P)</button>
+    <button class="btn alt" id="bSnd">Âm thanh: Bật</button>
+    <button class="btn alt" id="bMus">Nhạc nền: Bật</button>
+  </div>
+  <div class="sm" id="hint">Phím mũi tên hoặc W A S D để di chuyển, P để tạm dừng.
+<div>
+© 2026 GV. Vũ Nguyễn Hoàng Anh
+</div></div>
+  </aside>
+  </div>
+  
+  
+</main><script>window.STUDENT={"csv":"stt,cau_hoi,dap_an_A,dap_an_B,dap_an_C,dap_an_D,dap_an_dung,ghi_chu_A,ghi_chu_B,ghi_chu_C,ghi_chu_D,giai_thich\n\"1\",\"Khi chèn thêm một cột mới trong bảng tính, cột mới được đặt ở vị trí nào so với cột em đã chọn?\",\"Bên phải cột đã chọn\",\"Bên trái cột đã chọn\",\"Thay thế và xóa cột đã chọn\",\"Ở cuối cùng của trang tính\",\"B\",\"Cột mới không được chèn vào bên phải cột đã chọn.\",\"\",\"Chèn cột không xóa cột đã chọn; dữ liệu cũ chỉ dịch sang phải.\",\"Cột mới được chèn ngay tại vị trí cột đã chọn, không phải cuối trang tính.\",\"Cột mới được chèn vào bên trái cột em chọn, dữ liệu của cột cũ được giữ nguyên và dịch sang phải.\"\n\"2\",\"Khi chèn thêm một hàng mới trong bảng tính, hàng mới được đặt ở vị trí nào so với hàng em đã chọn?\",\"Bên dưới hàng đã chọn\",\"Ở đầu tiên của trang tính\",\"Bên trên hàng đã chọn\",\"Thay thế dữ liệu của hàng đã chọn\",\"C\",\"Hàng mới không được chèn xuống bên dưới hàng đã chọn.\",\"Hàng mới được chèn ngay tại vị trí hàng đã chọn, không phải đầu trang tính.\",\"\",\"Chèn hàng không ghi đè lên dữ liệu; hàng cũ chỉ dịch xuống dưới.\",\"Hàng mới được chèn vào bên trên hàng em chọn, dữ liệu của hàng cũ được giữ nguyên và dịch xuống dưới.\"\n\"3\",\"Sau khi em ẩn một hàng hoặc một cột trong trang tính thì điều nào sau đây đúng?\",\"Dữ liệu trong hàng hoặc cột đó bị xóa khỏi trang tính\",\"Dữ liệu của hàng hoặc cột đó được chuyển sang trang tính khác\",\"Bảng tính chỉ cho phép ẩn cột, không cho phép ẩn hàng\",\"Hàng hoặc cột không hiển thị nhưng dữ liệu vẫn còn\",\"D\",\"Ẩn không phải là xóa; dữ liệu vẫn còn và có thể hiện lại.\",\"Dữ liệu vẫn nằm trong trang tính hiện tại, không bị chuyển đi.\",\"Bảng tính cho phép ẩn cả hàng lẫn cột.\",\"\",\"Ẩn hàng hoặc cột chỉ làm chúng tạm thời không hiển thị, dữ liệu vẫn còn và có thể hiện lại bằng lệnh hiện.\"\n\"4\",\"Ngày 5 tháng 3 năm 2025 được định dạng kiểu ngày tháng d/mm/yyyy sẽ hiển thị như thế nào?\",\"5/03/2025\",\"05/03/2025\",\"5/3/2025\",\"5/03/25\",\"A\",\"\",\"Dạng d hiển thị ngày không có số 0 ở đầu nên ngày 5 chỉ viết là 5.\",\"Dạng mm luôn hiển thị hai chữ số cho tháng nên phải là 03.\",\"Dạng yyyy hiển thị đủ bốn chữ số của năm nên phải là 2025.\",\"Theo dạng d/mm/yyyy, ngày hiển thị không thêm số 0, tháng có hai chữ số và năm có bốn chữ số nên kết quả là 5/03/2025.\"\n\"5\",\"Khi em định dạng dữ liệu và trình bày bảng tính, điều nào sau đây đúng?\",\"Giá trị các số trong bảng bị thay đổi theo kiểu định dạng\",\"Dữ liệu ngày tháng không thể định dạng theo dạng khác\",\"Chỉ thay đổi cách hiển thị, giúp bảng tính dễ đọc\",\"Toàn bộ dữ liệu trong ô tính bị xóa để nhập lại\",\"C\",\"Định dạng không làm đổi nội dung dữ liệu, chỉ đổi cách hiển thị.\",\"Dữ liệu ngày tháng có thể định dạng theo nhiều dạng khác nhau.\",\"\",\"Định dạng không xóa dữ liệu trong ô tính.\",\"Định dạng và trình bày bảng tính chỉ thay đổi cách hiển thị dữ liệu, giúp bảng tính rõ ràng, dễ đọc, dễ so sánh, không làm thay đổi nội dung dữ liệu.\"\n","name":"K7_4_B09_Cauhoi.csv","cfg":{"hint":"Phím mũi tên hoặc W A S D để di chuyển, P để tạm dừng.\n\u003cdiv class=\"bg-black text-white\">\n© 2026 GV. Vũ Nguyễn Hoàng Anh\n\u003c/div>","fruits":0,"boostOn":true,"boostMax":8,"lives":3,"gs":1,"fright":8,"ghosts":4},"map":["###################","#.................#","#.#####.#.#.#####.#","#.....#.....#.....#","#.#.#.###.###.#.#.#","#...#.........#...#","#####.#.#.#.#.#####","#...#.........#...#","#.#.#..##-##..#.#.#",".......#xxx#.......","#.#.#..#####..#.#.#","#.#.............#.#","#.###.#.#.#.#.###.#","#.#.....#.#.....#.#","#.#.#.###.###.#.#.#","#.......#.#.......#","#.###.#.#.#.#.###.#","#.....#.#.#.#.....#","#.#####.#.#.#####.#","#.................#","###################"]};</script><script id="app">
+'use strict';
+/* ===== Dữ liệu mặc định: nội dung tệp K7_4_B09_Cauhoi.csv (giữ nguyên) ===== */
+const DEFAULT_NAME='K7_4_B09_Cauhoi.csv';
+const DEFAULT_CSV=`stt,cau_hoi,dap_an_A,dap_an_B,dap_an_C,dap_an_D,dap_an_dung,ghi_chu_A,ghi_chu_B,ghi_chu_C,ghi_chu_D,giai_thich
+"1","Khi chèn thêm một cột mới trong bảng tính, cột mới được đặt ở vị trí nào so với cột em đã chọn?","Bên phải cột đã chọn","Bên trái cột đã chọn","Thay thế và xóa cột đã chọn","Ở cuối cùng của trang tính","B","Cột mới không được chèn vào bên phải cột đã chọn.","","Chèn cột không xóa cột đã chọn; dữ liệu cũ chỉ dịch sang phải.","Cột mới được chèn ngay tại vị trí cột đã chọn, không phải cuối trang tính.","Cột mới được chèn vào bên trái cột em chọn, dữ liệu của cột cũ được giữ nguyên và dịch sang phải."
+"2","Khi chèn thêm một hàng mới trong bảng tính, hàng mới được đặt ở vị trí nào so với hàng em đã chọn?","Bên dưới hàng đã chọn","Ở đầu tiên của trang tính","Bên trên hàng đã chọn","Thay thế dữ liệu của hàng đã chọn","C","Hàng mới không được chèn xuống bên dưới hàng đã chọn.","Hàng mới được chèn ngay tại vị trí hàng đã chọn, không phải đầu trang tính.","","Chèn hàng không ghi đè lên dữ liệu; hàng cũ chỉ dịch xuống dưới.","Hàng mới được chèn vào bên trên hàng em chọn, dữ liệu của hàng cũ được giữ nguyên và dịch xuống dưới."
+"3","Sau khi em ẩn một hàng hoặc một cột trong trang tính thì điều nào sau đây đúng?","Dữ liệu trong hàng hoặc cột đó bị xóa khỏi trang tính","Dữ liệu của hàng hoặc cột đó được chuyển sang trang tính khác","Bảng tính chỉ cho phép ẩn cột, không cho phép ẩn hàng","Hàng hoặc cột không hiển thị nhưng dữ liệu vẫn còn","D","Ẩn không phải là xóa; dữ liệu vẫn còn và có thể hiện lại.","Dữ liệu vẫn nằm trong trang tính hiện tại, không bị chuyển đi.","Bảng tính cho phép ẩn cả hàng lẫn cột.","","Ẩn hàng hoặc cột chỉ làm chúng tạm thời không hiển thị, dữ liệu vẫn còn và có thể hiện lại bằng lệnh hiện."
+"4","Ngày 5 tháng 3 năm 2025 được định dạng kiểu ngày tháng d/mm/yyyy sẽ hiển thị như thế nào?","5/03/2025","05/03/2025","5/3/2025","5/03/25","A","","Dạng d hiển thị ngày không có số 0 ở đầu nên ngày 5 chỉ viết là 5.","Dạng mm luôn hiển thị hai chữ số cho tháng nên phải là 03.","Dạng yyyy hiển thị đủ bốn chữ số của năm nên phải là 2025.","Theo dạng d/mm/yyyy, ngày hiển thị không thêm số 0, tháng có hai chữ số và năm có bốn chữ số nên kết quả là 5/03/2025."
+"5","Khi em định dạng dữ liệu và trình bày bảng tính, điều nào sau đây đúng?","Giá trị các số trong bảng bị thay đổi theo kiểu định dạng","Dữ liệu ngày tháng không thể định dạng theo dạng khác","Chỉ thay đổi cách hiển thị, giúp bảng tính dễ đọc","Toàn bộ dữ liệu trong ô tính bị xóa để nhập lại","C","Định dạng không làm đổi nội dung dữ liệu, chỉ đổi cách hiển thị.","Dữ liệu ngày tháng có thể định dạng theo nhiều dạng khác nhau.","","Định dạng không xóa dữ liệu trong ô tính.","Định dạng và trình bày bảng tính chỉ thay đổi cách hiển thị dữ liệu, giúp bảng tính rõ ràng, dễ đọc, dễ so sánh, không làm thay đổi nội dung dữ liệu."
+`;
+
+/* ===== Đọc CSV (RFC 4180: dấu phẩy, ngoặc kép, xuống dòng trong ô) ===== */
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,'');
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){ if(ch=='"'){ if(text[i+1]=='"'){f+='"';i++;} else q=false; } else f+=ch; }
+    else if(ch=='"') q=true;
+    else if(ch==','){row.push(f);f='';}
+    else if(ch=='\n'||ch=='\r'){ if(ch=='\r'&&text[i+1]=='\n')i++; row.push(f);f='';rows.push(row);row=[]; }
+    else f+=ch;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  return rows.filter(r=>r.some(c=>c.trim()!==''));
+}
+const MAXQ=500; let QS=[],SRC='',ERR=[],RAW='';
+/* Cấu hình độ khó (lưu localStorage) */
+const PRESETS={easy:{lives:5,gs:.75,fright:12,ghosts:2},med:{lives:3,gs:1,fright:8,ghosts:4},hard:{lives:2,gs:1.25,fright:5,ghosts:4}};
+const DEF_HINT='Phím mũi tên hoặc W A S D để di chuyển, P để tạm dừng.';
+const CFG=Object.assign({hint:DEF_HINT,fruits:0,boostOn:true,boostMax:8},PRESETS.med); // fruits=0: dùng tất cả câu hỏi trong CSV
+/* Kiểm tra và nạp câu hỏi; không ghi đè dữ liệu cũ nếu tệp mới không hợp lệ */
+function setData(text,name){
+  const rows=parseCSV(text),errs=[];
+  if(rows.length<2)return{ok:false,errs:['Tệp trống hoặc chỉ có dòng tiêu đề.']};
+  const h=rows[0].map(s=>s.trim().toLowerCase()),ix=n=>h.indexOf(n);
+  const miss=['cau_hoi','dap_an_a','dap_an_b','dap_an_c','dap_an_d','dap_an_dung'].filter(n=>ix(n)<0);
+  if(miss.length)return{ok:false,errs:['Thiếu cột: '+miss.join(', ')]};
+  const g=(r,n)=>{const i=ix(n);return i<0?'':(r[i]||'').trim();};
+  const L=['a','b','c','d'],qs=[];
+  rows.slice(1).forEach((r,k)=>{
+    const q={q:g(r,'cau_hoi'),opt:L.map(l=>g(r,'dap_an_'+l)),ans:g(r,'dap_an_dung').toUpperCase(),note:L.map(l=>g(r,'ghi_chu_'+l)),exp:g(r,'giai_thich')};
+    if(!q.q||q.opt.some(o=>!o)||q.ans.length!=1||!'ABCD'.includes(q.ans)){errs.push('Dòng '+(k+2)+': thiếu câu hỏi/đáp án hoặc đáp án đúng không phải A–D.');return;}
+    qs.push(q);
+  });
+  if(!qs.length)return{ok:false,errs};
+  if(qs.length>MAXQ)errs.push('Chỉ dùng '+MAXQ+' câu đầu tiên (tệp có '+qs.length+' câu hợp lệ).');
+  QS=qs.slice(0,MAXQ);SRC=name;ERR=errs;RAW=text;
+  return{ok:true,errs};
+}
+
+/* ===== Mê cung: # tường, . ô đi được (có thể đặt trái cây), x trong chuồng ma, - cửa chuồng ===== */
+let MAP=[
+'###################',
+'#........#........#',
+'#.##.###.#.###.##.#',
+'#.................#',
+'#.##.#.#####.#.##.#',
+'#....#...#...#....#',
+'####.###.#.###.####',
+'####.#.......#.####',
+'####.#.##-##.#.####',
+'.....#.#xxx#.#.....',
+'####.#.#####.#.####',
+'####.#.......#.####',
+'####.###.#.###.####',
+'#........#........#',
+'#.##.###.#.###.##.#',
+'#..#...........#..#',
+'##.#.#.#####.#.#.##',
+'#....#...#...#....#',
+'#.######.#.######.#',
+'#.................#',
+'###################'];
+const DEFAULT_MAP=MAP.slice();
+const W=19,H=21,T=24,D=[[1,0],[0,1],[-1,0],[0,-1]];
+const pass=(c,r,door)=>{if(r<0||r>=H)return false;const ch=MAP[r][(c+W)%W];return ch=='#'?false:ch=='-'?!!door:true;};
+const $=id=>document.getElementById(id);
+const cv=$('cv'),x=cv.getContext('2d'),ov=$('ov');
+const EM=['🍎','🍊','🍇','🍓','🍐','🍋'];
+let S='menu',G,pac,gh,fruits,Q,HI=0,msgT=0;
+try{HI=+localStorage.getItem('pacquiz_hi')||0;}catch(e){}
+
+/* Vẽ sẵn mê cung vào canvas phụ */
+const mazeC=document.createElement('canvas');mazeC.width=W*T;mazeC.height=H*T;
+function renderMaze(){
+  const m=mazeC.getContext('2d'),isW=(c,r)=>r<0||r>=H||c<0||c>=W||MAP[r][c]=='#';
+  m.fillStyle='#060818';m.fillRect(0,0,W*T,H*T);
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){
+    if(MAP[r][c]=='#'){m.fillStyle='#0d1650';m.fillRect(c*T,r*T,T,T);}
+    if(MAP[r][c]=='-'){m.fillStyle='#ff9ad5';m.fillRect(c*T,r*T+T/2-2,T,4);}
+  }
+  m.strokeStyle='#4f6dff';m.lineWidth=2;
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){
+    if(MAP[r][c]!='#')continue;
+    D.forEach((d,i)=>{
+      if(isW(c+d[0],r+d[1]))return;
+      const o=[[(c+1)*T-1,r*T,(c+1)*T-1,(r+1)*T],[c*T,(r+1)*T-1,(c+1)*T,(r+1)*T-1],[c*T+1,r*T,c*T+1,(r+1)*T],[c*T,r*T+1,(c+1)*T,r*T+1]][i];
+      m.beginPath();m.moveTo(o[0],o[1]);m.lineTo(o[2],o[3]);m.stroke();
+    });
+  }
+}
+renderMaze();
+
+/* ===== Di chuyển theo ô: thực thể đi từ ô (c,r) sang (nc,nr), t là tiến độ 0..1 ===== */
+const mkE=(c,r,sp)=>({c,r,nc:c,nr:r,t:0,dc:0,dr:0,sp});
+function advance(e,dt,choose){
+  let rem=e.sp*dt;
+  while(rem>0){
+    if(e.c==e.nc&&e.r==e.nr){ // đang ở giữa ô: chọn hướng tiếp theo
+      const d=choose(e);
+      if(!d){e.dc=e.dr=0;return;}
+      e.dc=d[0];e.dr=d[1];e.nc=(e.c+d[0]+W)%W;e.nr=e.r+d[1];e.t=0;
+    }
+    const need=1-e.t;
+    if(rem>=need){rem-=need;e.c=e.nc;e.r=e.nr;e.t=0;}else{e.t+=rem;rem=0;}
+  }
+}
+function reverse(e){
+  if(e.c!=e.nc||e.r!=e.nr){[e.c,e.nc]=[e.nc,e.c];[e.r,e.nr]=[e.nr,e.r];e.t=1-e.t;e.dc=-e.dc;e.dr=-e.dr;}
+}
+/* Tìm đường ngắn nhất (BFS), cho phép qua cửa chuồng; trả về bước đầu tiên */
+function bfs(sc,sr,tc,tr){
+  if(sc==tc&&sr==tr)return null;
+  const k=(c,r)=>r*W+c,prev=new Map([[k(sc,sr),null]]),q=[[sc,sr]];
+  while(q.length){
+    const [c,r]=q.shift();if(c==tc&&r==tr)break;
+    for(const d of D){const nc=(c+d[0]+W)%W,nr=r+d[1];
+      if(!pass(nc,nr,true)||prev.has(k(nc,nr)))continue;prev.set(k(nc,nr),[c,r]);q.push([nc,nr]);}
+  }
+  if(!prev.has(k(tc,tr)))return null;
+  let c=tc,r=tr,p;
+  while((p=prev.get(k(c,r)))&&!(p[0]==sc&&p[1]==sr)){c=p[0];r=p[1];}
+  let dc=c-sc;if(dc>1)dc=-1;if(dc<-1)dc=1;
+  return[dc,r-sr];
+}
+
+/* ===== Điều khiển người chơi ===== */
+function pacChoose(e){
+  const ok=d=>pass((e.c+d[0]+W)%W,e.r+d[1],false);
+  if(e.want&&ok(e.want))return e.want;
+  if((e.dc||e.dr)&&ok([e.dc,e.dr]))return[e.dc,e.dr];
+  return null;
+}
+function setDir(d){
+  if(!pac)return;
+  pac.want=d;
+  if((pac.dc||pac.dr)&&pac.dc==-d[0]&&pac.dr==-d[1])reverse(pac);
+}
+
+/* ===== Ma: mỗi con một cách chọn mục tiêu ===== */
+const CORNER={Blinky:[17,0],Pinky:[1,0],Inky:[17,20],Clyde:[1,20]};
+function target(g){
+  const cr=CORNER[g.n];
+  if(G.time%27<7)return cr; // 7 giây đầu mỗi chu kỳ 27 giây: ma tản về góc
+  const px=pac.c,py=pac.r,dx=pac.dc,dy=pac.dr;
+  if(g.n=='Blinky')return[px,py];                       // đuổi thẳng
+  if(g.n=='Pinky')return[px+4*dx,py+4*dy];              // chặn trước 4 ô
+  if(g.n=='Inky'){const b=gh[0];return[2*(px+2*dx)-b.c,2*(py+2*dy)-b.r];} // phối hợp với Blinky
+  return Math.hypot(px-g.c,py-g.r)>8?[px,py]:cr;       // Clyde: xa thì đuổi, gần thì bỏ chạy
+}
+function gChoose(g){
+  if(g.state=='house')return null;
+  if(g.state=='eyes'){
+    if(g.c==9&&g.r==9){g.state='house';g.rel=1.5;g.fr=false;g.dc=g.dr=0;return null;}
+    return bfs(g.c,g.r,9,9);
+  }
+  if(g.state=='leave'){if(g.c==9&&g.r==7)g.state='normal';else return bfs(g.c,g.r,9,7);}
+  const moving=g.dc||g.dr,rv=[-g.dc,-g.dr];
+  const o=D.filter(d=>pass((g.c+d[0]+W)%W,g.r+d[1],false)&&!(moving&&d[0]==rv[0]&&d[1]==rv[1]));
+  if(!o.length)return moving?rv:null;
+  if(g.fr)return o[Math.random()*o.length|0];
+  const t=target(g);let best=o[0],bd=1e9;
+  for(const d of o){const dx=g.c+d[0]-t[0],dy=g.r+d[1]-t[1],v=dx*dx+dy*dy;if(v<bd){bd=v;best=d;}}
+  return best;
+}
+const mkG=(n,col,c,r,state,rel)=>Object.assign(mkE(c,r,4.8),{n,col,state,rel,fr:false,boost:1});
+
+/* ===== Khởi tạo ván chơi ===== */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+function reset(){
+  G={score:0,lives:CFG.lives,time:0,fright:0,chain:1,inv:0,freeze:0,bonus:false,bonusT:15};
+  pac=Object.assign(mkE(9,15,5.6),{want:null,ang:Math.PI});
+  gh=[mkG('Blinky','#ff2a2a',9,7,'normal',0),mkG('Pinky','#ff9ad5',9,9,'house',2),mkG('Inky','#25d9c9',8,9,'house',6),mkG('Clyde','#ff9a2e',10,9,'house',10)].slice(0,CFG.ghosts);
+  const cells=shuffle(fruitCells());
+  fruits=shuffle(QS.slice()).slice(0,Math.min(cells.length,CFG.fruits>0?CFG.fruits:QS.length)).map((q,i)=>({c:cells[i][0],r:cells[i][1],q,e:EM[i%EM.length],done:false}));
+}
+function start(){reset();hide();S='play';msg('Ăn hết trái cây để thắng!');}
+
+/* ===== Giao diện lớp phủ ===== */
+function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function btn(text,fn,alt){const b=h('button','btn'+(alt?' alt':''),text);b.onclick=fn;return b;}
+function screen(nodes,quiz){const p=h('div','panel');nodes.forEach(n=>p.appendChild(n));ov.replaceChildren(p);ov.className='ov show';return p;}
+function hide(){ov.className='ov';}
+function msg(t){$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{$('msg').textContent='';},4000);}
+function menu(){
+  S='menu';reset();
+  const n=[h('h2','','Pac-Quiz'),
+    h('p','','Ăn hết trái cây trong mê cung. Mỗi trái cây là một câu hỏi: trả lời đúng để tạm thời ăn ngược ma.'),
+    h('p','sm','Bạn có '+CFG.lives+' mạng. Ăn ma: +1 mạng. '+(CFG.boostOn?'Trả lời sai: một con ma ngẫu nhiên chạy nhanh gấp đôi (tối đa ×'+CFG.boostMax+').':'')+' Bị ma bắt: −1 mạng. Điều khiển: phím mũi tên hoặc W A S D; P để tạm dừng.')];
+  ERR.slice(0,3).forEach(e=>n.push(h('p','sm err',e)));
+  n.push(btn('Bắt đầu',start));screen(n);
+}
+function over(win){
+  S=win?'win':'over';
+  if(win)setTimeout(SND.win,700);else setTimeout(SND.lose,1000);
+  if(G.score>HI){HI=G.score;try{localStorage.setItem('pacquiz_hi',HI);}catch(e){}}
+  screen([h('h2','',win?'Chiến thắng!':'Hết mạng'),h('p','',win?'Bạn đã ăn hết trái cây và trả lời mọi câu hỏi.':'Bạn đã dùng hết mạng.'),h('p','','Điểm: '+G.score),btn('Chơi lại',start),btn('Về màn hình chính',menu,true)]);
+}
+function togglePause(){
+  if(S=='play'){S='paused';screen([h('h2','','Tạm dừng'),btn('Tiếp tục',togglePause)]);}
+  else if(S=='paused'){hide();S='play';}
+}
+
+/* ===== Câu hỏi trắc nghiệm ===== */
+function openQuiz(f){
+  S='quiz';const q=f.q;Q={done:false};
+  const nodes=[h('p','q',q.q)],btns=[];
+  const fb=h('div','fb');fb.style.display='none';
+  const next=btn('Tiếp tục',()=>closeQuiz(Q.ok));next.style.display='none';
+  q.opt.forEach((t,i)=>{
+    const b=h('button','opt','ABCD'[i]+'. '+t);btns.push(b);
+    b.onclick=()=>answer(i);nodes.push(b);
+  });
+  Q.answer=answer;
+  function answer(i){
+    if(Q.done)return;Q.done=true;
+    const L='ABCD'[i];Q.ok=(L==q.ans);SND[Q.ok?'correct':'wrong']();
+    btns.forEach((b,k)=>{b.disabled=true;if('ABCD'[k]==q.ans)b.classList.add('ok');else if(k==i)b.classList.add('bad');});
+    fb.style.display='block';fb.className='fb '+(Q.ok?'ok':'bad');
+    let t=Q.ok?'Chính xác! +100 điểm, bạn được ăn ngược ma trong '+CFG.fright+' giây.':'Chưa đúng. Đáp án đúng là '+q.ans+'.';
+    if(!Q.ok&&q.note[i])t+=' '+q.note[i];
+    if(q.exp)t+=' Giải thích: '+q.exp;
+    fb.textContent=t;next.style.display='inline-block';next.focus();
+  }
+  nodes.push(fb,next);screen(nodes);
+}
+function closeQuiz(ok){
+  hide();
+  if(ok){
+    G.score+=100;G.fright=CFG.fright;G.chain=1;
+    gh.forEach(g=>{if(g.state=='normal'||g.state=='leave'){g.fr=true;reverse(g);}});
+    msg('Ăn ngược ma! Đuổi theo những con ma xanh.');
+  }else{ // trả lời sai: một con ma ngẫu nhiên chạy nhanh gấp đôi (cộng dồn trong ván)
+    if(!CFG.boostOn)msg('Trả lời chưa đúng, không có sức mạnh lần này.');
+    else{
+      const ok=gh.filter(g=>g.boost*2<=CFG.boostMax); // chỉ chọn ma chưa đạt tốc độ tối đa
+      if(!ok.length)msg('Trả lời chưa đúng! Các con ma đã đạt tốc độ tối đa (×'+CFG.boostMax+').');
+      else{const g=ok[Math.random()*ok.length|0];g.boost*=2;msg('Trả lời chưa đúng! '+g.n+' chạy nhanh gấp đôi (×'+g.boost+').');}
+    }
+  }
+  if(fruits.every(f=>f.done)){over(true);return;}
+  G.freeze=.5;S='play';
+}
+
+/* ===== Cập nhật trò chơi ===== */
+function respawn(){ // đặt người chơi ở ô xa ma nhất
+  let best=[9,15],bd=-1;
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){
+    if(MAP[r][c]!='.')continue;
+    let m=1e9;for(const g of gh)m=Math.min(m,Math.abs(g.c-c)+Math.abs(g.r-r));
+    if(m>bd){bd=m;best=[c,r];}
+  }
+  Object.assign(pac,{c:best[0],r:best[1],nc:best[0],nr:best[1],t:0,dc:0,dr:0,want:null});
+}
+function hit(){
+  G.lives--;SND.caught();
+  if(G.lives<=0){over(false);return;}
+  respawn();G.inv=2.5;G.freeze=.9;msg('Bị ma bắt! −1 mạng, bạn xuất hiện ở nơi xa ma.');
+}
+function eat(g){
+  g.state='eyes';g.fr=false;SND.eatGhost();G.score+=200*G.chain;G.chain=Math.min(G.chain*2,8);
+  G.lives=Math.min(G.lives+1,9);msg('Ăn được ma! +1 mạng');
+}
+function update(dt){
+  if(G.freeze>0){G.freeze-=dt;return;}
+  G.time+=dt;if(G.inv>0)G.inv-=dt;
+  if(G.fright>0){G.fright-=dt;if(G.fright<=0)gh.forEach(g=>g.fr=false);}
+  G.bonusT-=dt; // trái cây thưởng xuất hiện giữa mê cung
+  if(G.bonusT<=0){G.bonus=!G.bonus;G.bonusT=G.bonus?9:20;}
+  advance(pac,dt,pacChoose);
+  if(pac.dc||pac.dr)pac.ang=Math.atan2(pac.dr,pac.dc);
+  const px=pac.c+pac.dc*pac.t,py=pac.r+pac.dr*pac.t;
+  const f=fruits.find(f=>!f.done&&Math.hypot(f.c-px,f.r-py)<.5);
+  if(f){f.done=true;openQuiz(f);return;}
+  if(G.bonus&&Math.hypot(9-px,11-py)<.5){G.bonus=false;G.bonusT=20;G.score+=500;msg('Trái cây thưởng! +500 điểm');}
+  for(const g of gh){
+    if(g.state=='house'){g.rel-=dt;if(g.rel<=0)g.state='leave';continue;}
+    g.sp=(g.state=='eyes'?10:g.fr?3:g.state=='leave'?4.2:4.8)*(g.state=='eyes'?1:CFG.gs*g.boost);
+    advance(g,dt,gChoose);
+  }
+  for(const g of gh){
+    if(g.state=='house'||g.state=='eyes')continue;
+    if(Math.hypot(g.c+g.dc*g.t-px,g.r+g.dr*g.t-py)<.65){
+      if(g.fr)eat(g);else if(G.inv<=0){hit();return;}
+    }
+  }
+}
+
+/* ===== Vẽ ===== */
+function drawGhost(g){
+  const gx=(g.c+g.dc*g.t+.5)*T,gy=(g.r+g.dr*g.t+.5)*T,r=T*.44;
+  if(g.boost>1){x.strokeStyle='#ffd23f';x.lineWidth=2;x.beginPath();x.arc(gx,gy-1,r+3,0,7);x.stroke();x.fillStyle='#ffd23f';x.font='bold 10px sans-serif';x.fillText('×'+g.boost,gx,gy-r-6);}
+  if(g.state!='eyes'){
+    x.fillStyle=g.fr?((G.fright<2&&Math.floor(G.time*6)%2)?'#fff':'#2438ff'):g.col;
+    x.beginPath();x.arc(gx,gy-1,r,Math.PI,0);x.lineTo(gx+r,gy+r);
+    for(let k=1;k<=6;k++)x.lineTo(gx+r-k*(2*r/6),gy+r-(k%2?r*.3:0));
+    x.closePath();x.fill();
+  }
+  if(g.fr&&g.state!='eyes'){
+    x.fillStyle='#ffe0b0';[-1,1].forEach(s=>{x.beginPath();x.arc(gx+s*r*.38,gy-3,2.4,0,7);x.fill();});
+  }else{
+    [-1,1].forEach(s=>{
+      x.fillStyle='#fff';x.beginPath();x.arc(gx+s*r*.38,gy-3,r*.3,0,7);x.fill();
+      x.fillStyle='#1630d0';x.beginPath();x.arc(gx+s*r*.38+g.dc*2,gy-3+g.dr*2,r*.15,0,7);x.fill();
+    });
+  }
+}
+function draw(){
+  x.drawImage(mazeC,0,0);
+  x.font='18px serif';x.textAlign='center';x.textBaseline='middle';
+  fruits.forEach(f=>{if(!f.done)x.fillText(f.e,(f.c+.5)*T,(f.r+.5)*T+1);});
+  if(G.bonus){
+    x.strokeStyle='#ffd23f';x.lineWidth=2;x.beginPath();x.arc(9.5*T,11.5*T,T*.5+Math.sin(G.time*8)*2,0,7);x.stroke();
+    x.fillText('🍒',9.5*T,11.5*T+1);
+  }
+  if(!(G.inv>0&&Math.floor(G.time*10)%2)){
+    const px=(pac.c+pac.dc*pac.t+.5)*T,py=(pac.r+pac.dr*pac.t+.5)*T;
+    const m=(pac.dc||pac.dr)?(Math.sin(G.time*16)+1)*.25+.05:.25;
+    x.fillStyle='#ffd23f';x.beginPath();x.moveTo(px,py);x.arc(px,py,T*.43,pac.ang+m,pac.ang+2*Math.PI-m);x.closePath();x.fill();
+  }
+  gh.forEach(drawGhost);
+}
+function hud(){
+  $('sc').textContent=G.score;$('lv').textContent='♥'.repeat(Math.max(G.lives,0));
+  $('fr').textContent=fruits.filter(f=>!f.done).length;$('hi').textContent=Math.max(HI,G.score);
+}
+let last=0;
+function loop(ts){
+  const dt=Math.min((ts-last)/1000,.05);last=ts;
+  if(S=='play')update(dt);
+  draw();hud();requestAnimationFrame(loop);
+}
+
+/* ===== Sự kiện ===== */
+const KEY={ArrowRight:0,ArrowDown:1,ArrowLeft:2,ArrowUp:3,d:0,s:1,a:2,w:3};
+addEventListener('keydown',e=>{
+  if($('tabCfg')&&!$('tabCfg').hidden)return;
+  const k=e.key.length==1?e.key.toLowerCase():e.key;
+  if(S=='quiz'){const i='abcd'.indexOf(k);if(i>=0&&Q&&Q.answer)Q.answer(i);return;}
+  if(k in KEY){if(S=='play')setDir(D[KEY[k]]);e.preventDefault();}
+  else if(k=='p')togglePause();
+});
+document.querySelectorAll('.pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(S=='play')setDir(D[+b.dataset.d]);}));
+$('bNew').onclick=()=>{if(S!='menu')start();else start();};
+$('bPause').onclick=togglePause;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S=='play')togglePause();});
+if($('csv'))$('csv').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const res=setData(await f.text(),f.name);
+    if(res.ok){showSrc(res.errs);menu();}
+    else showSrc(res.errs,true);
+  }catch(err){showSrc([String(err)],true);}
+  e.target.value='';
+});
+
+/* ===== Tạo mê cung ngẫu nhiên (đối xứng trái–phải, chuồng ma cố định ở giữa) ===== */
+const HOUSE=['##-##','#xxx#','#####'];
+/* Kiểm tra mê cung: kích thước, ký tự, chuồng ma, vị trí xuất phát và tính liên thông */
+function validateMap(rows){
+  if(!Array.isArray(rows)||rows.length!=H)return false;
+  if(rows.some(s=>typeof s!='string'||s.length!=W||/[^#.x\-]/.test(s)))return false;
+  if(rows[0]!='#'.repeat(W)||rows[H-1]!='#'.repeat(W))return false;
+  for(let r=0;r<H;r++){const a=rows[r][0]=='#',b=rows[r][W-1]=='#';if(r==9?(a||b):!(a&&b))return false;}
+  for(let i=0;i<3;i++)if(rows[8+i].slice(7,12)!=HOUSE[i])return false;
+  for(const [c,r] of [[9,15],[9,7],[9,11]])if(rows[r][c]!='.')return false;
+  let open=0;rows.forEach(s=>{for(const ch of s)if(ch=='.')open++;});
+  const seen=new Set([15*W+9]),q=[[9,15]];
+  while(q.length){
+    const [c,r]=q.shift();
+    for(const d of D){const nc=(c+d[0]+W)%W,nr=r+d[1];
+      if(nr<0||nr>=H||rows[nr][nc]!='.'||seen.has(nr*W+nc))continue;seen.add(nr*W+nc);q.push([nc,nr]);}
+  }
+  return seen.size==open&&open>=60;
+}
+function genMaze(){
+  for(let t=0;t<60;t++){
+    const g=Array.from({length:H},()=>Array(W).fill('#'));
+    const op=(r,c)=>{g[r][c]='.';g[r][W-1-c]='.';}; // mở ô và ô đối xứng
+    const inH=(r,c)=>r>=8&&r<=10&&c>=7&&c<=11;
+    const nb=(r,c)=>[[r,c+2],[r+2,c],[r,c-2],[r-2,c]].filter(([a,b])=>a>0&&a<H-1&&b>0&&b<=9&&!inH(a,b));
+    const key=(r,c)=>r*W+c,seen=new Set([key(1,1)]),st=[[1,1]];op(1,1);
+    while(st.length){ // cây khung ngẫu nhiên trên nửa trái
+      const [r,c]=st[st.length-1],o=nb(r,c).filter(([a,b])=>!seen.has(key(a,b)));
+      if(!o.length){st.pop();continue;}
+      const [a,b]=o[Math.random()*o.length|0];seen.add(key(a,b));op(a,b);op((r+a)/2,(c+b)/2);st.push([a,b]);
+    }
+    for(let r=1;r<H-1;r+=2)for(let c=1;c<=9;c+=2){ // thêm lối đi vòng
+      if(inH(r,c))continue;
+      for(const [a,b] of [[r,c+2],[r+2,c]])if(a<H-1&&b<=9&&!inH(a,b)&&Math.random()<.3)op((r+a)/2,(c+b)/2);
+    }
+    for(let c=6;c<=12;c++){g[7][c]='.';g[11][c]='.';}   // lối đi quanh chuồng
+    for(let r=7;r<=11;r++){g[r][6]='.';g[r][12]='.';}
+    for(let c=0;c<=5;c++){g[9][c]='.';g[9][W-1-c]='.';} // hầm xuyên hai bên
+    for(let i=0;i<3;i++)for(let j=0;j<5;j++)g[8+i][7+j]=HOUSE[i][j];
+    const isO=(r,c)=>g[r][(c+W)%W]=='.';
+    for(let p=0;p<3;p++)for(let r=1;r<H-1;r++)for(let c=1;c<W-1;c++){ // xóa ngõ cụt
+      if(g[r][c]!='.'||D.filter(d=>isO(r+d[1],c+d[0])).length>1)continue;
+      const cand=D.filter(d=>{const a2=r+2*d[1],b2=c+2*d[0];return g[r+d[1]][c+d[0]]=='#'&&a2>0&&a2<H-1&&b2>0&&b2<W-1&&g[a2][b2]=='.';});
+      if(cand.length){const d=cand[Math.random()*cand.length|0];op(r+d[1],c+d[0]);}
+    }
+    const rows=g.map(r=>r.join(''));
+    if(validateMap(rows))return rows;
+  }
+  return DEFAULT_MAP.slice();
+}
+function drawPrev(){const c=$('prev');if(c)c.getContext('2d').drawImage(mazeC,0,0,c.width,c.height);}
+function setMap(rows,custom){
+  MAP=rows;renderMaze();drawPrev();
+  try{if(custom)localStorage.setItem('pacquiz_map',JSON.stringify(rows));else localStorage.removeItem('pacquiz_map');}catch(e){}
+  const n=rows.join('').split('.').length-1;
+  $('mapInfo').textContent=(custom?'Mê cung ngẫu nhiên':'Mê cung gốc')+': '+n+' ô đi được.'+(custom?' Đã lưu trên trình duyệt này.':'');
+}
+function loadMap(){
+  let r=null;
+  try{r=JSON.parse(localStorage.getItem('pacquiz_map')||'null');}catch(e){}
+  if(r&&validateMap(r))setMap(r,true);else setMap(DEFAULT_MAP.slice(),false);
+}
+
+/* ===== Xuất file HTML cho học sinh ===== */
+async function saveFile(name,text){
+  const dl=window.claude?await window.claude.use('downloads'):null;
+  if(dl){await dl.save({filename:name,data:text});return;}
+  const a=document.createElement('a'); // chạy ngoài Claude: tải trực tiếp
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/html;charset=utf-8'}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+async function exportHTML(){
+  if(!QS.length)return 'Chưa có câu hỏi hợp lệ để xuất.';
+  const data={csv:RAW,name:SRC,cfg:CFG,map:MAP};
+  const m=document.querySelector('main').cloneNode(true); // bỏ tab, cấu hình và nhập CSV
+  m.querySelector('.tabs').remove();m.querySelector('#tabCfg').remove();
+  const tp=m.querySelector('#tabPlay');tp.replaceWith(...tp.childNodes);
+  const o=m.querySelector('#ov');o.replaceChildren();o.className='ov';m.querySelector('#msg').textContent='';
+  const html='<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Pac-Quiz – Ôn tập</title>'
+    +'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>'+$('css').textContent+'</style></head><body>'
+    +m.outerHTML+'<script>window.STUDENT='+JSON.stringify(data).replace(/</g,'\\u003c')+';<\/script>'
+    +'<script id="app">'+$('app').textContent+'<\/script></body></html>';
+  const name='pac-quiz-hoc-sinh.html';
+  try{await saveFile(name,html);return 'Đã tạo '+name+' ('+QS.length+' câu hỏi, '+CFG.ghosts+' ma, '+CFG.lives+' mạng). Gửi file này cho học sinh.';}
+  catch(e){return e&&e.code=='declined'?'Bạn đã hủy việc lưu tệp.':'Không lưu được tệp: '+((e&&e.message)||e);}
+}
+
+/* ===== Danh sách ô có thể đặt trái cây ===== */
+function fruitCells(){
+  const a=[];
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++)
+    if(MAP[r][c]=='.'&&Math.abs(c-9)+Math.abs(r-15)>3&&!(c==9&&(r==11||r==7)))a.push([c,r]);
+  return a;
+}
+
+/* ===== Hướng dẫn tùy chỉnh bằng HTML (chỉ giữ thẻ và thuộc tính an toàn) ===== */
+const OKTAG=new Set(['B','STRONG','I','EM','U','BR','SPAN','MARK','KBD','SMALL','SUB','SUP','CODE','P','DIV','UL','OL','LI']);
+const OKCSS=['color','background-color','font-size','font-weight','font-style','text-decoration','text-align'];
+function cleanHTML(src){
+  const doc=new DOMParser().parseFromString(src,'text/html'),out=document.createElement('div');
+  (function walk(from,to){
+    from.childNodes.forEach(n=>{
+      if(n.nodeType==3)to.appendChild(document.createTextNode(n.nodeValue));
+      else if(n.nodeType==1){
+        if(n.tagName=='SCRIPT'||n.tagName=='STYLE')return;
+        if(!OKTAG.has(n.tagName)){walk(n,to);return;} // thẻ không được phép: chỉ giữ chữ bên trong
+        const e=document.createElement(n.tagName.toLowerCase());
+        const st=(n.getAttribute('style')||'').split(';').map(s=>s.trim()).filter(s=>OKCSS.includes(s.split(':')[0].trim().toLowerCase())&&!/url\(|expression|import|[<>]/i.test(s));
+        if(st.length)e.setAttribute('style',st.join(';'));
+        walk(n,e);to.appendChild(e);
+      }
+    });
+  })(doc.body,out);
+  return out;
+}
+function applyHint(){
+  const f=cleanHTML(CFG.hint||'');
+  ['hint','hintPrev'].forEach(id=>{const e=$(id);if(e)e.replaceChildren(...[...f.childNodes].map(n=>n.cloneNode(true)));});
+}
+
+/* ===== Âm thanh: tổng hợp bằng Web Audio, không cần tệp âm thanh ngoài (nên file xuất vẫn độc lập) ===== */
+let AC=null,MUTE=false;
+try{MUTE=localStorage.getItem('pacquiz_mute')=='1';}catch(e){}
+function audio(){ // tạo/tiếp tục AudioContext sau thao tác của người dùng (yêu cầu của trình duyệt)
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
+  if(AC&&AC.state=='suspended')AC.resume();
+  return AC;
+}
+function tone(f,t0,d,type,vol,f2){ // tần số f (trượt tới f2), bắt đầu sau t0 giây, kéo dài d giây
+  const a=MUTE?null:audio();if(!a)return;
+  const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;
+  o.type=type||'square';o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(vol||.1,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03);
+}
+const SND={
+  correct:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.14,'square',.09)),            // trả lời đúng: 4 nốt đi lên
+  wrong:()=>{tone(233,0,.22,'sawtooth',.1,150);tone(165,.2,.4,'sawtooth',.1,80);},           // trả lời sai: hai nốt trầm đi xuống
+  eatGhost:()=>{tone(250,0,.22,'square',.1,1300);tone(1300,.22,.1,'triangle',.1);},          // ăn ma: trượt lên cao
+  caught:()=>{for(let i=0;i<8;i++)tone(760-i*75,i*.1,.12,'triangle',.13);},                  // bị ma bắt: trượt xuống
+  win:()=>{[523,659,784,659,784,1047,1319].forEach((f,i)=>tone(f,i*.13,i==6?.5:.16,'square',.09));}, // thắng
+  lose:()=>{[440,415,392,370,330,262].forEach((f,i)=>tone(f,i*.24,.32,'triangle',.13));}      // thua
+};
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,audio,{passive:true}));
+
+/* ===== Nhạc nền: bộ tuần tự 16 bước x 4 ô nhịp (Am–F–C–G), nhanh dần khi còn ít trái cây ===== */
+let MUSIC=true,MB=null,NB=null,mNext=0,mStep=0;
+try{MUSIC=localStorage.getItem('pacquiz_music')!='0';}catch(e){}
+const CHORD=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]; // Am, F, C, G (số MIDI)
+const MEL=[[81,0,0,0,84,0,83,0,81,0,0,0,76,0,79,0],[77,0,0,0,81,0,79,0,77,0,0,0,74,0,77,0],[76,0,0,0,79,0,84,0,83,0,0,0,79,0,76,0],[74,0,0,0,79,0,83,0,86,0,83,0,79,0,74,0]];
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function bus(){if(!MB){MB=AC.createGain();MB.gain.value=.6;MB.connect(AC.destination);}return MB;}
+function nbuf(){
+  if(!NB){NB=AC.createBuffer(1,AC.sampleRate*.2|0,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  return NB;
+}
+function note(f,t,d,type,vol){ // nốt nhạc tại thời điểm tuyệt đối t
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(bus());o.start(t);o.stop(t+d+.02);
+}
+function drum(kind,t){ // k: trống lớn, s: trống snare, h: cháp
+  if(kind=='k'){
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);
+    g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.0001,t+.14);
+    o.connect(g);g.connect(bus());o.start(t);o.stop(t+.15);return;
+  }
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),h=kind=='h';
+  s.buffer=nbuf();f.type=h?'highpass':'bandpass';f.frequency.value=h?7000:1800;
+  g.gain.setValueAtTime(h?.04:.1,t);g.gain.exponentialRampToValueAtTime(.0001,t+(h?.04:.12));
+  s.connect(f);f.connect(g);g.connect(bus());s.start(t);s.stop(t+.15);
+}
+function playStep(s,t,dur,fr){ // fr: đang ăn ngược ma -> nhạc dồn dập hơn
+  const bar=s>>4,k=s&15,ch=CHORD[bar];
+  if(k%4==0)drum('k',t);
+  if(k==4||k==12)drum('s',t);
+  if(fr||k%2==1)drum('h',t);
+  if(fr||k%2==0)note(mf(ch[0]-((!fr&&k%4==2)?0:12)),t,dur*1.6,'triangle',.11); // bass
+  note(mf(ch[[0,1,2,1][k%4]]+12+(fr?12:0)),t,dur*.9,'square',fr?.035:.022);     // arpeggio
+  const m=fr?ch[k%3]+24:MEL[bar][k];                                              // giải điệu chính
+  if(m)note(mf(m),t,dur*(fr?.9:3),'square',fr?.05:.045);
+}
+function musicTick(){ // lên lịch trước ~0,15 giây để nhịp đều
+  if(!AC||MUTE||!MUSIC||AC.state!='running')return;
+  const on=(S=='play'&&!(G&&G.freeze>0))||S=='quiz'; // im lặng khi tạm dừng, hết ván, ngay sau khi bị bắt
+  bus().gain.setTargetAtTime(S=='quiz'?.18:.6,AC.currentTime,.06); // hạ nhạc khi hiển thị câu hỏi
+  if(!on){mNext=0;return;}
+  const now=AC.currentTime;if(mNext<now)mNext=now+.05;
+  const fr=S=='play'&&G.fright>0;
+  const prog=fruits.length?fruits.filter(f=>f.done).length/fruits.length:0;
+  const dur=60/((124+36*prog)*(fr?1.12:1))/4;
+  while(mNext<now+.15){playStep(mStep,mNext,dur,fr);mNext+=dur;mStep=(mStep+1)&63;}
+}
+setInterval(musicTick,30);
+$('bMus').onclick=()=>{MUSIC=!MUSIC;try{localStorage.setItem('pacquiz_music',MUSIC?'1':'0');}catch(e){}sndBtn();mNext=0;};
+function sndBtn(){$('bSnd').textContent='Âm thanh: '+(MUTE?'Tắt':'Bật');$('bMus').textContent='Nhạc nền: '+(MUSIC?'Bật':'Tắt');}
+$('bSnd').onclick=()=>{MUTE=!MUTE;try{localStorage.setItem('pacquiz_mute',MUTE?'1':'0');}catch(e){}sndBtn();if(!MUTE)SND.correct();};
+
+/* ===== Tab Cấu hình ===== */
+function showSrc(errs,fail){
+  $('src').textContent=fail?'Không nạp được tệp, giữ nguyên dữ liệu: '+SRC+' ('+QS.length+' câu).':'Đang dùng: '+SRC+' – '+QS.length+' câu hỏi hợp lệ.';
+  const box=$('cfgErr');box.replaceChildren(...errs.slice(0,5).map(t=>h('p','sm err',t)));
+  if(fail)box.appendChild(h('p','sm','Tệp cần có các cột: cau_hoi, dap_an_A đến dap_an_D, dap_an_dung (A–D), mã hóa UTF-8.'));
+  buildCfg();
+}
+const saveCfg=()=>{try{localStorage.setItem('pacquiz_cfg',JSON.stringify(CFG));}catch(e){}};
+function loadCfg(){try{Object.assign(CFG,JSON.parse(localStorage.getItem('pacquiz_cfg')||'{}'));}catch(e){}if(CFG.fruits>=99)CFG.fruits=0;}
+function buildCfg(){
+  const box=$('sliders');box.replaceChildren();
+  [['lives','Số mạng ban đầu',1,5,1,v=>v],['gs','Tốc độ ma',.5,1.5,.05,v=>'×'+(+v).toFixed(2)],['fright','Thời gian ăn ngược ma',3,15,1,v=>v+' giây'],['ghosts','Số con ma',1,4,1,v=>v]].forEach(([k,lab,mn,mx,st,fmt])=>{
+    const row=h('div','row'),o=h('output'),i=document.createElement('input'),l=h('label','',lab);
+    i.type='range';i.min=mn;i.max=mx;i.step=st;i.id='sl_'+k;l.htmlFor=i.id;i.value=Math.min(CFG[k],mx);o.textContent=fmt(i.value);
+    i.oninput=()=>{CFG[k]=+i.value;o.textContent=fmt(i.value);saveCfg();markPreset();};
+    row.append(l,i,o);box.appendChild(row);
+  });
+  // Số câu hỏi mỗi ván: mặc định dùng tất cả câu trong CSV, giáo viên có thể đặt số cụ thể
+  const mx=Math.max(1,Math.min(QS.length,fruitCells().length)),all=!CFG.fruits;
+  const fr=h('div','row'),fl=h('label','','Số câu hỏi mỗi ván'),fi=document.createElement('input'),fo=h('output');
+  fi.type='range';fi.min=1;fi.max=mx;fi.step=1;fi.id='sl_fruits';fl.htmlFor=fi.id;
+  fi.value=all?mx:Math.min(CFG.fruits,mx);fi.disabled=all;
+  fo.textContent=all?'Tất cả ('+mx+')':fi.value+' / '+mx;
+  fi.oninput=()=>{CFG.fruits=+fi.value;fo.textContent=fi.value+' / '+mx;saveCfg();};
+  fr.append(fl,fi,fo);box.appendChild(fr);
+  const cr=h('div','sm'),cb=document.createElement('input'),cl=h('label','',' Dùng tất cả câu hỏi trong tệp CSV');
+  cb.type='checkbox';cb.id='cbAll';cb.checked=all;cl.htmlFor='cbAll';cr.style.textAlign='left';
+  cb.onchange=()=>{CFG.fruits=cb.checked?0:mx;saveCfg();buildCfg();};
+  cr.append(cb,cl);box.appendChild(cr);
+  box.appendChild(h('p','sm','Tệp CSV có '+QS.length+' câu hợp lệ; tối đa mỗi ván là '+mx+' (giới hạn bởi số câu và số ô trống của mê cung).'));
+  // Luật tăng tốc ma khi trả lời sai: bật/tắt và tốc độ tối đa
+  const br=h('div','sm'),bc=document.createElement('input'),bl=h('label','',' Trả lời sai: một con ma ngẫu nhiên chạy nhanh gấp đôi');
+  const sr=h('div','row'),sl=h('label','','Tốc độ tối đa của mỗi con ma'),sel=document.createElement('select'),so=h('output');
+  bc.type='checkbox';bc.id='cbBoost';bc.checked=CFG.boostOn;bl.htmlFor='cbBoost';br.style.textAlign='left';
+  sel.id='selBoost';sl.htmlFor=sel.id;
+  [2,4,8,16].forEach(v=>{const op=document.createElement('option');op.value=v;op.textContent='×'+v;sel.appendChild(op);});
+  sel.value=CFG.boostMax;sel.disabled=!CFG.boostOn;so.textContent='×'+CFG.boostMax;
+  bc.onchange=()=>{CFG.boostOn=bc.checked;sel.disabled=!bc.checked;saveCfg();};
+  sel.onchange=()=>{CFG.boostMax=+sel.value;so.textContent='×'+sel.value;saveCfg();};
+  br.append(bc,bl);sr.append(sl,sel,so);box.append(br,sr);
+  $('hintTx').value=CFG.hint;
+  markPreset();
+}
+function markPreset(){
+  document.querySelectorAll('#presets button').forEach(b=>{const P=PRESETS[b.dataset.k];b.classList.toggle('on',['lives','gs','fright','ghosts'].every(k=>Math.abs(CFG[k]-P[k])<1e-9));});
+}
+function tab(n){
+  if(n=='cfg'&&S=='play')togglePause();
+  $('tabPlay').hidden=n=='cfg';$('tabCfg').hidden=n!='cfg';
+  $('tPlay').classList.toggle('on',n!='cfg');$('tCfg').classList.toggle('on',n=='cfg');
+  if(n=='cfg'){buildCfg();drawPrev();}else if(S=='menu')menu();
+}
+function initCfgUI(){
+  [['easy','Dễ'],['med','Vừa'],['hard','Khó']].forEach(([k,n])=>{const b=btn(n,()=>{Object.assign(CFG,PRESETS[k]);saveCfg();buildCfg();},true);b.dataset.k=k;$('presets').appendChild(b);});
+  $('tPlay').onclick=()=>tab('play');$('tCfg').onclick=()=>tab('cfg');
+  $('bDef').onclick=()=>{setData(DEFAULT_CSV,DEFAULT_NAME);showSrc(ERR);menu();};
+  $('bGen').onclick=()=>{setMap(genMaze(),true);buildCfg();menu();};
+  $('bMapDef').onclick=()=>{setMap(DEFAULT_MAP.slice(),false);buildCfg();menu();};
+  $('bExport').onclick=async()=>{$('expInfo').textContent=await exportHTML();};
+  $('hintTx').oninput=()=>{CFG.hint=$('hintTx').value;saveCfg();applyHint();};
+  $('bHintDef').onclick=()=>{CFG.hint=DEF_HINT;$('hintTx').value=DEF_HINT;saveCfg();applyHint();};
+}
+
+/* ===== Chạy ===== */
+if(window.STUDENT){ // bản xuất cho học sinh: dùng dữ liệu đã nhúng, không có cấu hình
+  const s=window.STUDENT;
+  setData(s.csv,s.name);Object.assign(CFG,s.cfg);
+  if(validateMap(s.map)){MAP=s.map;renderMaze();}
+}else{
+  setData(DEFAULT_CSV,DEFAULT_NAME);
+  loadCfg();loadMap();initCfgUI();showSrc(ERR);
+}
+applyHint();sndBtn();
+menu();
+requestAnimationFrame(ts=>{last=ts;loop(ts);});
+</script></body></html>

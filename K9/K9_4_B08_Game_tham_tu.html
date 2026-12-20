@@ -1,0 +1,3209 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vụ án những cánh cửa bí ẩn</title>
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"><style>/* ===== Detective Mystery – style.css ===== */
+:root {
+  --bg-dark: #12141c;
+  --bg-wall: #1d2030;
+  --gold: #d4a94a;
+  --gold-dark: #a8812a;
+  --paper: #efe3c2;
+  --ink: #2b2417;
+  --wood: #7a4f24;
+  --wood-dark: #5a3a18;
+  --danger: #b3263a;
+  --inside-a: #fff0b0;
+  --inside-b: #c89b3c;
+  --inside-c: #1b1408;
+  --success: #2e8b57;
+}
+
+body {
+  min-height: 100vh;
+  color: #f1ead6;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(212, 169, 74, .18), transparent 60%),
+    linear-gradient(180deg, #0c0d14 0%, var(--bg-dark) 100%);
+  background-attachment: fixed;
+}
+
+/* ---------- Màn hình bắt đầu ---------- */
+.title-icon { font-size: 4rem; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .6)); }
+.game-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: var(--gold);
+  text-shadow: 0 3px 0 #5a430f, 0 8px 18px rgba(0, 0, 0, .6);
+  font-size: clamp(1.6rem, 5vw, 3rem);
+}
+.game-subtitle { color: #cdbf98; font-style: italic; margin-bottom: 0; }
+
+.case-card {
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid #8a6a3b;
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+.case-card-title { font-size: 1.25rem; font-family: Georgia, serif; border-bottom: 2px dashed #b79b62; padding-bottom: .5rem; margin-bottom: .9rem; }
+.guide-list { padding-left: 1.2rem; margin-bottom: 0; }
+.guide-list li { margin-bottom: .45rem; }
+.csv-format { font-size: .9rem; }
+.csv-format summary { cursor: pointer; font-weight: 600; }
+.csv-format code { display: block; margin-top: .4rem; word-break: break-word; color: #7a2e12; }
+
+.btn-gold {
+  background: linear-gradient(180deg, #e6c36a, var(--gold-dark));
+  border: 2px solid #6e5116;
+  color: #20170a;
+  font-weight: 700;
+}
+.btn-gold:hover:not(:disabled), .btn-gold:focus-visible { background: linear-gradient(180deg, #f1d482, #b8902f); color: #20170a; }
+.btn-gold:disabled { opacity: .55; }
+
+.case-tabs { border-bottom: 2px solid var(--gold-dark); }
+.case-tabs .nav-link {
+  color: #cdbf98; font-weight: 600;
+  background: rgba(255, 255, 255, .04);
+  border: 2px solid transparent; border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  margin: 0 .2rem -2px; padding: .55rem 1.2rem;
+}
+.case-tabs .nav-link:hover { color: #f1ead6; border-color: rgba(212, 169, 74, .4); }
+.case-tabs .nav-link:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.case-tabs .nav-link.active { color: var(--ink); background: var(--paper); border-color: var(--gold-dark); }
+
+.csv-alert { border-radius: 8px; padding: .65rem .9rem; font-size: .92rem; }
+.csv-alert.ok { background: #d8efdf; color: #14502d; border: 1px solid #8fcaa3; }
+.csv-alert.err { background: #f7d9dc; color: #6e1420; border: 1px solid #e29aa3; }
+.csv-alert.warn { background: #fbefc9; color: #6b4e08; border: 1px solid #e3c874; margin-top: .5rem; }
+.csv-alert ul { margin: .4rem 0 0; padding-left: 1.1rem; max-height: 180px; overflow-y: auto; }
+
+/* ---------- HUD ---------- */
+.hud {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
+  padding: .6rem 1rem;
+  background: rgba(10, 11, 18, .92);
+  border-bottom: 2px solid var(--gold-dark);
+  backdrop-filter: blur(4px);
+}
+.hud-title { font-family: Georgia, serif; color: var(--gold); font-weight: 700; letter-spacing: .06em; }
+.hud-progress { font-size: .95rem; color: #d9ceae; }
+.hud-right { display: flex; align-items: center; gap: .75rem; }
+.btn-help, .help-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; font-weight: 800; line-height: 1;
+  background: radial-gradient(circle at 35% 30%, #f1d482, var(--gold-dark));
+  color: #20170a; border: 2px solid #6e5116;
+}
+.btn-help { width: 34px; height: 34px; font-size: 1.15rem; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.btn-help:hover, .btn-help:focus-visible { transform: scale(1.1); box-shadow: 0 0 0 3px rgba(212, 169, 74, .45); outline: none; }
+.btn-help.d-none { display: none !important; }
+.help-badge { width: 22px; height: 22px; font-size: .8rem; vertical-align: middle; }
+.character-picker, .door-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .6rem; }
+.character-option, .door-option {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: .25rem;
+  padding: .5rem .35rem .4rem;
+  color: var(--ink); font-size: .82rem; font-weight: 600; text-align: center; line-height: 1.2;
+  background: #fbf5e1; border: 2px solid #b79b62; border-radius: 10px;
+  cursor: pointer; transition: transform .12s, border-color .12s, background .12s;
+}
+.character-option svg { width: 58px; height: 83px; }
+.character-option:hover, .door-option:hover { transform: translateY(-2px); background: #fff; }
+.character-option:focus-visible, .door-option:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.character-option.is-selected, .door-option.is-selected { background: #fff; border-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(212, 169, 74, .6); }
+.character-option.is-selected::after, .door-option.is-selected::after {
+  content: "✔"; position: absolute; top: 4px; right: 4px;
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .7rem; color: #fff; background: var(--success);
+}
+.help-text { white-space: pre-line; font-size: 1.05rem; line-height: 1.6; word-break: break-word; }
+.hearts { display: flex; gap: .25rem; font-size: 1.6rem; line-height: 1; }
+.heart { display: inline-block; transition: filter .3s, opacity .3s; }
+.heart.lost { filter: grayscale(1); opacity: .35; }
+.heart.breaking { animation: heartBreak .8s ease-out; }
+
+/* ---------- Hành lang & cửa ---------- */
+.hall-hint { color: #bdb08a; font-size: .95rem; margin-bottom: .75rem; }
+
+.hall {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 80px 24px;
+  padding: 36px 20px 120px;
+  border: 3px solid #3a3f58;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 48px),
+    linear-gradient(180deg, #232842 0%, var(--bg-wall) 70%, #14161f 100%);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, .55);
+}
+
+.door {
+  position: relative;
+  width: 110px; height: 170px;
+  padding: 0; border: 0; background: none;
+  justify-self: center;
+  cursor: pointer;
+  transition: transform .2s;
+}
+.door:hover:not(:disabled), .door:focus-visible { transform: translateY(-4px); outline: none; }
+.door:focus-visible .door-frame { box-shadow: 0 0 0 3px var(--gold), 0 8px 18px rgba(0, 0, 0, .6); }
+.door:disabled { cursor: default; }
+
+.door-frame {
+  position: absolute; inset: 0;
+  perspective: 700px;
+  border: 8px solid #4a3416; border-bottom-width: 4px;
+  border-radius: 6px 6px 0 0;
+  background: #0a0b10;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .6);
+}
+.door-inside {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 40%, var(--inside-a) 0%, var(--inside-b) 35%, var(--inside-c) 85%);
+  opacity: 0; transition: opacity .5s;
+}
+.door-mark {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.6rem; font-weight: 800; color: #3b2a07;
+  opacity: 0; transition: opacity .5s .2s;
+}
+.door-panel {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding-top: 18px;
+  background: linear-gradient(180deg, var(--wood), var(--wood-dark));
+  box-shadow: inset 0 0 0 5px rgba(0, 0, 0, .18), inset 0 0 0 9px rgba(255, 255, 255, .05);
+  transform-origin: left center;
+  transition: transform .7s cubic-bezier(.4, .1, .2, 1);
+}
+.door-number {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 38px; height: 38px; padding: 0 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f1d482, var(--gold-dark));
+  color: #20170a; font-weight: 800; font-size: 1.05rem;
+  border: 2px solid #6e5116;
+}
+.door-knob {
+  position: absolute; right: 10px; top: 58%;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, var(--gold-dark));
+}
+
+.door.is-opening .door-panel,
+.door.is-correct .door-panel,
+.door.is-wrong .door-panel { transform: rotateY(78deg); }
+.door.is-opening .door-inside,
+.door.is-correct .door-inside,
+.door.is-wrong .door-inside,
+.door.is-opening .door-mark,
+.door.is-correct .door-mark,
+.door.is-wrong .door-mark { opacity: 1; }
+
+.door.is-opening .door-mark::after { content: "?"; }
+.door.is-correct .door-mark::after { content: "✔"; color: #1c6b40; }
+.door.is-wrong .door-mark::after { content: "✖"; color: #8f1b2c; }
+.door.is-correct .door-frame { box-shadow: 0 0 0 3px var(--success), 0 0 22px rgba(46, 139, 87, .7); }
+.door.is-wrong .door-frame { box-shadow: 0 0 0 3px var(--danger), 0 0 22px rgba(179, 38, 58, .7); }
+.door.is-wrong .door-inside { background: radial-gradient(circle at 50% 40%, #f0b3b3 0%, #8d3a3a 40%, #1b0a0a 90%); }
+.door.is-correct .door-inside { background: radial-gradient(circle at 50% 40%, #d6f5dc 0%, #5aa06e 40%, #0a1b10 90%); }
+
+/* ---------- Mẫu cánh cửa (chọn trong tab Cấu hình) ----------
+   Áp dụng qua thuộc tính data-door-style trên #hall và trên ô xem trước. Mặc định "go" dùng kiểu gốc ở trên.
+   Trạng thái (đang mở / đúng / sai) ở phần trên có độ ưu tiên cao hơn nên dùng chung cho mọi mẫu. */
+
+/* Cửa hầm sắt */
+[data-door-style="ham"] { --inside-a: #e8f1ff; --inside-b: #6b8bb5; --inside-c: #0b1220; }
+[data-door-style="ham"] .door-frame { border-color: #3b4452; border-bottom-width: 6px; border-radius: 4px 4px 0 0; box-shadow: 0 8px 18px rgba(0, 0, 0, .6), inset 0 0 0 2px #667385; }
+[data-door-style="ham"] .door-panel {
+  background:
+    radial-gradient(circle at 12px 12px, #d7dde5 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 12px) 12px, #d7dde5 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 12px calc(100% - 12px), #d7dde5 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #d7dde5 0 2.5px, transparent 3.5px),
+    linear-gradient(135deg, #8d99a8 0%, #5f6b7a 45%, #46505e 100%);
+  box-shadow: inset 0 0 0 4px #39414d, inset 0 0 0 7px rgba(255, 255, 255, .12);
+}
+[data-door-style="ham"] .door-number { border-radius: 4px; background: #f2c230; color: #1c1c1c; border-color: #1c1c1c; font-family: ui-monospace, Consolas, monospace; }
+[data-door-style="ham"] .door-knob { left: 50%; right: auto; top: 64%; width: 34px; height: 34px; transform: translate(-50%, -50%); border: 4px solid #2c333d; background: radial-gradient(circle, #cfd6df 0 22%, #8a95a3 23% 100%); }
+[data-door-style="ham"] .door-knob::before,
+[data-door-style="ham"] .door-knob::after { content: ""; position: absolute; left: 50%; top: 50%; background: #2c333d; transform: translate(-50%, -50%); }
+[data-door-style="ham"] .door-knob::before { width: 46px; height: 4px; }
+[data-door-style="ham"] .door-knob::after { width: 4px; height: 46px; }
+
+/* Cửa ma ám */
+[data-door-style="ma-am"] { --inside-a: #e6ffc2; --inside-b: #7d3fc4; --inside-c: #12081f; }
+[data-door-style="ma-am"] .door-frame { border-color: #1d1230; box-shadow: 0 0 16px rgba(150, 90, 255, .45), 0 8px 18px rgba(0, 0, 0, .6); }
+[data-door-style="ma-am"] .door-panel {
+  background: repeating-linear-gradient(90deg, #3a2352 0 14px, #2a1840 14px 16px);
+  box-shadow: inset 0 0 0 4px #1d1230, inset 0 0 22px rgba(0, 0, 0, .6);
+}
+[data-door-style="ma-am"] .door-panel::before {
+  content: ""; position: absolute; top: 68px; left: 50%; width: 34px; height: 16px; transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #0d0d12 0 18%, #c8ff6a 19% 45%, #6b2fb0 46% 72%, transparent 73%);
+  box-shadow: 0 0 12px rgba(139, 224, 74, .7);
+}
+[data-door-style="ma-am"] .door-panel::after {
+  content: ""; position: absolute; top: 0; left: 0; width: 38px; height: 38px;
+  border-bottom-right-radius: 100%;
+  background:
+    repeating-radial-gradient(circle at 0 0, transparent 0 7px, rgba(255, 255, 255, .28) 7px 8px),
+    repeating-conic-gradient(from 0deg at 0 0, rgba(255, 255, 255, .3) 0 1.5deg, transparent 1.5deg 22deg);
+}
+[data-door-style="ma-am"] .door-number { background: #1d1230; color: #c8ff6a; border-color: #7d3fc4; text-shadow: 0 0 6px #8be04a; }
+[data-door-style="ma-am"] .door-knob { background: radial-gradient(circle at 35% 30%, #e6ffc2, #7d3fc4 70%); box-shadow: 0 0 8px #8be04a; }
+
+/* Cửa điện tử */
+[data-door-style="dien-tu"] { --inside-a: #dffaff; --inside-b: #19a8c8; --inside-c: #04141c; }
+[data-door-style="dien-tu"] .door-frame { border-color: #0f3d52; box-shadow: 0 0 14px rgba(25, 211, 243, .35), 0 8px 18px rgba(0, 0, 0, .6); }
+[data-door-style="dien-tu"] .door-panel {
+  background:
+    repeating-linear-gradient(0deg, rgba(25, 211, 243, .07) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #14283a, #0b1622);
+  box-shadow: inset 0 0 0 2px #19d3f3, inset 0 0 14px rgba(25, 211, 243, .35);
+}
+[data-door-style="dien-tu"] .door-panel::before {
+  content: ""; position: absolute; top: 8px; left: 12px; right: 12px; height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, #19d3f3, #7a5cff, #19d3f3); box-shadow: 0 0 8px #19d3f3;
+}
+[data-door-style="dien-tu"] .door-panel::after {
+  content: ""; position: absolute; right: 12px; top: 58%; width: 22px; height: 30px;
+  background: radial-gradient(circle, #19d3f3 0 2px, transparent 3px) 0 0 / 11px 10px;
+}
+[data-door-style="dien-tu"] .door-number { background: #06121c; color: #19d3f3; border-color: #19d3f3; border-radius: 6px; box-shadow: 0 0 10px rgba(25, 211, 243, .6); font-family: ui-monospace, Consolas, monospace; }
+[data-door-style="dien-tu"] .door-knob { left: 14px; right: auto; top: 62%; width: 18px; height: 4px; border-radius: 2px; background: #19d3f3; box-shadow: 0 0 6px #19d3f3; }
+
+/* Cổng lâu đài */
+[data-door-style="lau-dai"] { --inside-a: #fff0b0; --inside-b: #d9822b; --inside-c: #1a0d04; }
+[data-door-style="lau-dai"] .door-frame { border-color: #7a7a84; box-shadow: 0 0 0 3px #55555e, 0 8px 18px rgba(0, 0, 0, .6); }
+[data-door-style="lau-dai"] .door-panel {
+  background: repeating-linear-gradient(90deg, #5a3d22 0 18px, #3f2a16 18px 20px);
+  box-shadow: inset 0 0 0 4px #2b1c0e;
+}
+[data-door-style="lau-dai"] .door-panel::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 64px; height: 10px;
+  background:
+    radial-gradient(circle, #aab0ba 0 2px, transparent 3px) 0 center / 18px 100% repeat-x,
+    linear-gradient(#4a4f58, #2b2f36);
+  box-shadow: 0 54px 0 0 #373b43;
+}
+[data-door-style="lau-dai"] .door-number { border-radius: 4px 4px 50% 50%; background: #8b1e2d; color: #f6e7b8; border-color: #d4a94a; }
+[data-door-style="lau-dai"] .door-knob { width: 16px; height: 16px; background: transparent; border: 3px solid #2b2f36; box-shadow: 0 0 0 1px #8a8f99; }
+
+/* Cửa vũ trụ */
+[data-door-style="vu-tru"] { --inside-a: #fff6d5; --inside-b: #6a4cff; --inside-c: #06061c; }
+[data-door-style="vu-tru"] .door-frame { border-color: #242a5c; box-shadow: 0 0 16px rgba(122, 92, 255, .5), 0 8px 18px rgba(0, 0, 0, .6); }
+[data-door-style="vu-tru"] .door-panel {
+  background:
+    radial-gradient(circle at 18% 14%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 78% 22%, #fff 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 30% 48%, #cfe9ff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 86% 55%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 12% 78%, #ffe9b0 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 62% 90%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 88% 82%, #cfe9ff 0 .9px, transparent 1.5px),
+    radial-gradient(ellipse at 30% 35%, rgba(150, 80, 255, .45), transparent 60%),
+    linear-gradient(180deg, #0b0f2e, #1b1250 60%, #2a1458);
+  box-shadow: inset 0 0 0 3px #4b56b8, inset 0 0 18px rgba(0, 0, 0, .6);
+}
+[data-door-style="vu-tru"] .door-panel::before {
+  content: ""; position: absolute; top: 66px; left: 50%; width: 30px; height: 30px; transform: translateX(-50%);
+  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd59a, #e0793a 60%, #7a2e1a);
+  box-shadow: 0 0 10px rgba(255, 170, 90, .55);
+}
+[data-door-style="vu-tru"] .door-panel::after {
+  content: ""; position: absolute; top: 74px; left: 50%; width: 54px; height: 14px; transform: translateX(-50%) rotate(-18deg);
+  border: 3px solid rgba(255, 230, 170, .85); border-radius: 50%;
+}
+[data-door-style="vu-tru"] .door-number { background: #0d1140; color: #9fe8ff; border-color: #7a5cff; box-shadow: 0 0 10px rgba(122, 92, 255, .8); text-shadow: 0 0 6px #52d6ff; }
+[data-door-style="vu-tru"] .door-knob { right: 8px; top: 80%; background: radial-gradient(circle at 35% 30%, #fff, #52d6ff 60%); box-shadow: 0 0 8px #52d6ff; }
+
+/* Cửa biển khơi */
+[data-door-style="bien-kho"] { --inside-a: #e6ffff; --inside-b: #2fb6d6; --inside-c: #03253f; }
+[data-door-style="bien-kho"] .door-frame { border-color: #b88a3a; box-shadow: 0 0 0 2px #6b4a14, 0 8px 18px rgba(0, 0, 0, .6); }
+[data-door-style="bien-kho"] .door-panel {
+  background:
+    radial-gradient(circle at 50% 100%, transparent 0 8px, rgba(255, 255, 255, .3) 8px 10px, transparent 10px) 0 0 / 22px 14px repeat,
+    linear-gradient(180deg, #43c6e8 0%, #1479b8 45%, #0a3d72 100%);
+  box-shadow: inset 0 0 0 3px #0a3d72, inset 0 0 16px rgba(0, 20, 50, .5);
+}
+[data-door-style="bien-kho"] .door-panel::before {
+  content: ""; position: absolute; top: 62px; left: 50%; width: 34px; height: 34px; transform: translateX(-50%);
+  border-radius: 50%; border: 5px solid #c9923a;
+  background: radial-gradient(circle at 35% 30%, #d9fbff, #3aa7d4 65%, #0a4a7a);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, .5), 0 0 0 2px #7a561d;
+}
+[data-door-style="bien-kho"] .door-panel::after {
+  content: ""; position: absolute; left: 10px; bottom: 12px; width: 34px; height: 40px;
+  background:
+    radial-gradient(circle at 20% 80%, rgba(255, 255, 255, .85) 0 3px, transparent 4px),
+    radial-gradient(circle at 60% 50%, rgba(255, 255, 255, .85) 0 2px, transparent 3px),
+    radial-gradient(circle at 35% 20%, rgba(255, 255, 255, .85) 0 1.5px, transparent 2.5px);
+}
+[data-door-style="bien-kho"] .door-number {
+  color: #0a3d72; border-color: #fff;
+  background: radial-gradient(circle, #fff 0 55%, transparent 56%), repeating-conic-gradient(#e8473d 0 45deg, #fff 45deg 90deg);
+}
+[data-door-style="bien-kho"] .door-knob { right: 9px; top: 74%; background: radial-gradient(circle at 35% 30%, #ffeaa8, #c9923a 70%); box-shadow: 0 0 0 2px #7a561d; }
+
+/* Cửa núi lửa */
+[data-door-style="nui-lua"] { --inside-a: #fff3b0; --inside-b: #ff6a1a; --inside-c: #2a0804; }
+[data-door-style="nui-lua"] .door-frame { border-color: #3a2a28; box-shadow: 0 0 16px rgba(255, 100, 20, .55), 0 8px 18px rgba(0, 0, 0, .6); }
+[data-door-style="nui-lua"] .door-panel {
+  background:
+    radial-gradient(ellipse at 50% 112%, rgba(255, 120, 20, .7), transparent 62%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .035) 0 3px, transparent 3px 7px),
+    linear-gradient(180deg, #2b1a17, #1a0f0e);
+  box-shadow: inset 0 0 0 3px #120a09, inset 0 0 18px rgba(0, 0, 0, .6);
+}
+[data-door-style="nui-lua"] .door-panel::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, #ffd35a, #ff7a1a 55%, #e03a0a);
+  clip-path: polygon(11% 0, 15% 0, 19% 22%, 13% 40%, 21% 64%, 16% 100%, 12% 100%, 16% 64%, 8% 40%, 14% 22%);
+  filter: drop-shadow(0 0 3px #ff6a00);
+}
+[data-door-style="nui-lua"] .door-panel::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, #ffd35a, #ff7a1a 55%, #e03a0a);
+  clip-path: polygon(86% 0, 90% 0, 84% 28%, 92% 50%, 86% 76%, 90% 100%, 86% 100%, 82% 76%, 88% 50%, 80% 28%);
+  filter: drop-shadow(0 0 3px #ff6a00);
+}
+[data-door-style="nui-lua"] .door-number { background: radial-gradient(circle at 35% 30%, #ffd35a, #e0560f); color: #2a0d05; border-color: #5a1a07; box-shadow: 0 0 10px rgba(255, 106, 0, .8); }
+[data-door-style="nui-lua"] .door-knob { background: radial-gradient(circle at 35% 30%, #fff3b0, #ff6a00 70%); box-shadow: 0 0 8px #ff6a00; }
+
+/* Cửa ma quái */
+[data-door-style="ma-quai"] { --inside-a: #e9ffee; --inside-b: #3da57a; --inside-c: #03130d; }
+[data-door-style="ma-quai"] .door-frame { border-color: #1a1f1e; box-shadow: 0 0 16px rgba(120, 255, 200, .35), 0 8px 18px rgba(0, 0, 0, .6); }
+[data-door-style="ma-quai"] .door-panel {
+  background:
+    radial-gradient(ellipse at 50% 108%, rgba(190, 230, 210, .3), transparent 60%),
+    repeating-linear-gradient(90deg, #27302e 0 12px, #1d2523 12px 14px);
+  box-shadow: inset 0 0 0 3px #0e1312, inset 0 0 20px rgba(0, 0, 0, .65);
+}
+[data-door-style="ma-quai"] .door-panel::before {
+  content: ""; position: absolute; top: 64px; left: 50%; width: 32px; height: 30px; transform: translateX(-50%);
+  border-radius: 50% 50% 38% 38%;
+  background:
+    radial-gradient(circle at 30% 46%, #ff3b3b 0 1.4px, #0a0a0a 2px 4px, transparent 4.6px),
+    radial-gradient(circle at 70% 46%, #ff3b3b 0 1.4px, #0a0a0a 2px 4px, transparent 4.6px),
+    radial-gradient(ellipse at 50% 70%, #0a0a0a 0 1.6px, transparent 2.6px),
+    linear-gradient(#efe8d0, #cfc6a6);
+  box-shadow: 0 0 10px rgba(239, 232, 208, .35);
+}
+[data-door-style="ma-quai"] .door-panel::after {
+  content: ""; position: absolute; top: 94px; left: 50%; width: 20px; height: 7px; transform: translateX(-50%);
+  border-radius: 0 0 4px 4px;
+  background: repeating-linear-gradient(90deg, #efe8d0 0 3px, #0a0a0a 3px 4px);
+}
+[data-door-style="ma-quai"] .door-number { background: #efe8d0; color: #3a0d0d; border-color: #7a1c1c; }
+[data-door-style="ma-quai"] .door-knob { background: #efe8d0; box-shadow: 0 0 0 2px #5a1a1a; }
+
+/* Cửa sấm sét */
+[data-door-style="sam-set"] { --inside-a: #ffffff; --inside-b: #5aa0ff; --inside-c: #070b1e; }
+[data-door-style="sam-set"] .door-frame { border-color: #2a3350; box-shadow: 0 0 16px rgba(90, 160, 255, .5), 0 8px 18px rgba(0, 0, 0, .6); }
+[data-door-style="sam-set"] .door-panel {
+  background:
+    repeating-linear-gradient(105deg, transparent 0 9px, rgba(180, 200, 255, .16) 9px 10px),
+    radial-gradient(ellipse at 25% 6%, rgba(130, 145, 185, .6), transparent 42%),
+    radial-gradient(ellipse at 75% 3%, rgba(110, 125, 165, .55), transparent 38%),
+    linear-gradient(180deg, #1d2542, #0d1220 85%);
+  box-shadow: inset 0 0 0 3px #11182c, inset 0 0 18px rgba(0, 0, 0, .6);
+}
+[data-door-style="sam-set"] .door-panel::before {
+  content: ""; position: absolute; top: 44px; left: 50%; width: 76px; height: 100px; transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 55%, rgba(255, 224, 102, .4), transparent 62%);
+}
+[data-door-style="sam-set"] .door-panel::after {
+  content: ""; position: absolute; top: 58px; left: 50%; width: 36px; height: 66px; transform: translateX(-50%);
+  background: linear-gradient(180deg, #fffbd0, #ffd23a 70%, #ffb300);
+  clip-path: polygon(58% 0, 20% 55%, 45% 55%, 30% 100%, 82% 40%, 55% 40%, 75% 0);
+}
+[data-door-style="sam-set"] .door-number { background: #101830; color: #ffe066; border-color: #ffd23a; box-shadow: 0 0 10px rgba(255, 210, 58, .6); text-shadow: 0 0 6px #ffd23a; }
+[data-door-style="sam-set"] .door-knob { background: radial-gradient(circle at 35% 30%, #fff9c4, #ffc107 70%); box-shadow: 0 0 8px #ffd23a; }
+
+/* Cửa rừng sâu */
+[data-door-style="rung-sau"] { --inside-a: #f4ffd0; --inside-b: #6fbf4a; --inside-c: #0a1a08; }
+[data-door-style="rung-sau"] .door-frame { border-color: #3b5a2a; box-shadow: 0 0 16px rgba(120, 200, 90, .4), 0 8px 18px rgba(0, 0, 0, .6); }
+[data-door-style="rung-sau"] .door-panel {
+  background:
+    radial-gradient(circle at 20% 4%, #4f8a3a 0 14px, transparent 15px),
+    radial-gradient(circle at 50% 2%, #5a9a40 0 16px, transparent 17px),
+    radial-gradient(circle at 82% 5%, #4f8a3a 0 13px, transparent 14px),
+    repeating-linear-gradient(90deg, #4a3822 0 9px, #3a2b19 9px 11px);
+  box-shadow: inset 0 0 0 3px #1f3314, inset 0 0 16px rgba(0, 0, 0, .55);
+}
+[data-door-style="rung-sau"] .door-panel::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(#3f9142, #2e7d32) 12% 0 / 2px 62% no-repeat,
+    linear-gradient(#3f9142, #2e7d32) 86% 0 / 2px 48% no-repeat,
+    radial-gradient(circle at 12% 62%, #66bb6a 0 4px, transparent 5px),
+    radial-gradient(circle at 86% 48%, #66bb6a 0 4px, transparent 5px),
+    radial-gradient(circle at 12% 30%, #43a047 0 3px, transparent 4px),
+    radial-gradient(circle at 86% 24%, #43a047 0 3px, transparent 4px);
+}
+[data-door-style="rung-sau"] .door-panel::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 68% 72%, #f4ff81 0 1.6px, rgba(244, 255, 129, .45) 2px, transparent 6px),
+    radial-gradient(circle at 30% 84%, #f4ff81 0 1.6px, rgba(244, 255, 129, .45) 2px, transparent 6px),
+    radial-gradient(circle at 60% 90%, #f4ff81 0 1.4px, rgba(244, 255, 129, .45) 2px, transparent 5px),
+    radial-gradient(circle at 26% 58%, #f4ff81 0 1.4px, rgba(244, 255, 129, .45) 2px, transparent 5px);
+}
+[data-door-style="rung-sau"] .door-number { border-radius: 50% 0 50% 0; background: linear-gradient(135deg, #9ccc65, #558b2f); color: #1b3a12; border-color: #33691e; }
+[data-door-style="rung-sau"] .door-knob { background: radial-gradient(circle at 35% 30%, #d9a066, #6b4423 70%); box-shadow: 0 0 0 1px #2e1f10; }
+
+/* ---------- Công tắc đảo câu hỏi / đáp án (tab Cấu hình) ---------- */
+.case-card .form-check-input:checked { background-color: var(--wood); border-color: var(--wood-dark); }
+.case-card .form-check-input:focus { border-color: var(--gold-dark); box-shadow: 0 0 0 .25rem rgba(212, 169, 74, .4); }
+
+.sound-preview { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+/* ---------- Ô chọn mẫu cửa trong tab Cấu hình ---------- */
+.door-picker { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+.door-preview-wrap { position: relative; display: block; width: 66px; height: 102px; }
+.door-option .door-preview { position: absolute; left: 0; top: 0; display: block; width: 110px; height: 170px; transform: scale(.6); transform-origin: top left; pointer-events: none; }
+.door-option:hover .door-preview .door-panel,
+.door-option:focus-visible .door-preview .door-panel { transform: rotateY(78deg); }
+.door-option:hover .door-preview .door-inside,
+.door-option:hover .door-preview .door-mark,
+.door-option:focus-visible .door-preview .door-inside,
+.door-option:focus-visible .door-preview .door-mark { opacity: 1; }
+.door-option:hover .door-preview .door-mark::after,
+.door-option:focus-visible .door-preview .door-mark::after { content: "?"; }
+
+/* ---------- Thám tử ---------- */
+.detective {
+  position: absolute; z-index: 5;
+  width: 56px; height: 80px;
+  left: 12px; top: 0;
+  pointer-events: none;
+  transition: left .85s ease-in-out, top .85s ease-in-out;
+}
+.detective.no-anim { transition: none; }
+.detective svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); }
+.detective-body { width: 100%; height: 100%; }
+.detective.face-left .detective-body { transform: scaleX(-1); }
+.detective.walking svg { animation: walkBob .3s ease-in-out infinite alternate; }
+
+/* ---------- Modal câu hỏi ---------- */
+.case-file {
+  background: var(--paper);
+  color: var(--ink);
+  border: 4px solid #8a6a3b;
+  border-radius: 10px;
+}
+.case-file .modal-header { border-bottom: 2px dashed #b79b62; }
+.case-file .modal-footer { border-top: 2px dashed #b79b62; }
+.case-file .modal-title { font-family: Georgia, serif; font-weight: 700; }
+.stamp {
+  border: 2px solid var(--danger); color: var(--danger);
+  padding: .1rem .5rem; border-radius: 4px;
+  font-size: .75rem; font-weight: 800; letter-spacing: .1em;
+  transform: rotate(-4deg);
+}
+.question-text { font-size: 1.2rem; font-weight: 600; line-height: 1.5; }
+.modal.show .modal-content { animation: fadeUp .35s ease-out; }
+.modal-content.shake { animation: shake .5s; }
+.modal-content.pulse { animation: pulse .5s; }
+
+.answer-list { display: grid; gap: .6rem; margin-top: 1rem; }
+.answer-btn {
+  display: flex; align-items: center; gap: .75rem;
+  width: 100%; text-align: left;
+  padding: .7rem .9rem;
+  font-size: 1.05rem; color: var(--ink);
+  background: #fbf5e1; border: 2px solid #b79b62; border-radius: 8px;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.answer-btn:hover:not(:disabled) { background: #fff; border-color: var(--gold-dark); transform: translateX(3px); }
+.answer-btn:disabled { cursor: default; }
+.answer-key {
+  flex: 0 0 auto; width: 34px; height: 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--wood-dark); color: #f6e7b8; font-weight: 800;
+}
+.answer-text { flex: 1 1 auto; word-break: break-word; }
+.answer-btn.is-correct { background: #d4efdc; border-color: var(--success); }
+.answer-btn.is-correct .answer-key { background: var(--success); }
+.answer-btn.is-wrong { background: #f6d3d7; border-color: var(--danger); animation: shake .5s; }
+.answer-btn.is-wrong .answer-key { background: var(--danger); }
+.answer-btn.is-dim { opacity: .55; }
+
+.feedback-box { margin-top: 1rem; padding: .85rem 1rem; border-radius: 8px; border-left: 6px solid; animation: fadeUp .35s ease-out; }
+.feedback-box.ok { background: #e1f4e7; border-color: var(--success); }
+.feedback-box.bad { background: #fae2e5; border-color: var(--danger); }
+.feedback-title { font-weight: 800; font-size: 1.1rem; margin-bottom: .4rem; }
+
+/* ---------- Hiệu ứng mất mạng ---------- */
+.damage-flash { position: fixed; inset: 0; z-index: 3000; pointer-events: none; background: radial-gradient(circle, transparent 35%, rgba(179, 38, 58, .65) 100%); opacity: 0; }
+.damage-flash.active { animation: flashRed .7s ease-out; }
+
+/* ---------- Màn hình kết thúc ---------- */
+.end-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem; overflow-y: auto;
+  background: rgba(5, 6, 10, .88);
+}
+.end-overlay.d-none { display: none !important; }
+.end-card {
+  position: relative; z-index: 2;
+  width: min(520px, 100%); text-align: center;
+  padding: 1.75rem 1.5rem;
+  background: #171a28; border: 3px solid var(--gold-dark); border-radius: 12px;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, .7);
+}
+.end-title { font-family: Georgia, serif; font-weight: 900; letter-spacing: .1em; font-size: clamp(2rem, 8vw, 3.2rem); animation: stampIn .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.end-overlay.lost .end-title { color: #ff5a6e; text-shadow: 0 0 18px rgba(255, 90, 110, .6); }
+.end-overlay.won .end-title { color: var(--gold); text-shadow: 0 0 18px rgba(212, 169, 74, .6); }
+.end-subtitle { font-size: 1.15rem; font-weight: 700; letter-spacing: .06em; margin-bottom: 1rem; }
+.end-stats { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; text-align: left; padding: .9rem 1rem; margin-bottom: 1.25rem; background: rgba(255, 255, 255, .06); border-radius: 8px; }
+.end-stats dt { font-weight: 500; color: #cfc5a6; }
+.end-stats dd { margin: 0; font-weight: 800; text-align: right; }
+
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.confetti span { position: absolute; top: -20px; width: 10px; height: 16px; opacity: .9; animation: confettiFall linear infinite; }
+
+/* ---------- Keyframes ---------- */
+@keyframes walkBob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-6px) rotate(3deg); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.025); } 100% { transform: scale(1); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes flashRed { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes heartBreak { 0% { transform: scale(1); } 30% { transform: scale(1.6) rotate(-12deg); } 60% { transform: scale(.8) rotate(10deg); } 100% { transform: scale(1); } }
+@keyframes stampIn { from { opacity: 0; transform: scale(3) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(-2deg); } }
+@keyframes confettiFall { to { transform: translateY(110vh) rotate(720deg); } }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 575.98px) {
+  .hall { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 70px 12px; padding: 28px 10px 100px; }
+  .door { width: 92px; height: 146px; }
+  .detective { width: 46px; height: 66px; }
+  .question-text { font-size: 1.1rem; }
+  .hud-title { font-size: .95rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style></head>
+<body>
+  <div id="damageFlash" class="damage-flash" aria-hidden="true"></div>
+
+  <!-- ============ MÀN HÌNH BẮT ĐẦU ============ -->
+  <section id="screenGame" class="">
+          <header class="hud">
+            <div class="hud-title">🕵️ Vụ án những cánh cửa bí ẩn</div>
+            <div id="progressText" class="hud-progress"></div>
+            <div class="hud-right">
+              <div id="hearts" class="hearts" aria-label="Số mạng còn lại"></div>
+              <button id="btnHelp" type="button" class="btn-help d-none" aria-label="Xem hướng dẫn trò chơi" title="Xem hướng dẫn trò chơi">?</button>
+            </div>
+          </header>
+
+          <div class="container-fluid px-2 px-md-4 py-3">
+            <p class="hall-hint text-center">Nhấn vào một cánh cửa để thám tử bước tới và mở cửa.</p>
+            <div id="hall" class="hall">
+              <div id="detective" class="detective" aria-hidden="true">
+                <div class="detective-body"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+  <!-- ============ MODAL CÂU HỎI ============ -->
+  <div class="modal fade" id="questionModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content case-file">
+        <div class="modal-header">
+          <h2 id="modalTitle" class="modal-title">Cửa số 1</h2>
+          <span class="stamp">HỒ SƠ VỤ ÁN</span>
+        </div>
+        <div class="modal-body">
+          <p id="questionText" class="question-text"></p>
+          <div id="answerList" class="answer-list"></div>
+
+          <div id="feedbackBox" class="feedback-box d-none" role="status">
+            <div id="feedbackTitle" class="feedback-title"></div>
+            <p id="feedbackNote" class="mb-2 d-none"></p>
+            <p id="feedbackAnswer" class="mb-2 d-none"></p>
+            <p id="feedbackExplain" class="mb-0 d-none"></p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btnContinue" type="button" class="btn btn-gold d-none">Tiếp tục điều tra</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL MÔ TẢ (biểu tượng ?) ============ -->
+  <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content case-file">
+        <div class="modal-header">
+          <h2 id="helpModalTitle" class="modal-title">Hướng dẫn trò chơi</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+          <p id="helpText" class="help-text mb-0"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-gold" data-bs-dismiss="modal">Đã hiểu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MÀN HÌNH KẾT THÚC ============ -->
+  <div id="endOverlay" class="end-overlay d-none" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div id="confetti" class="confetti" aria-hidden="true"></div>
+    <div class="end-card">
+      <h2 id="endTitle" class="end-title"></h2>
+      <p id="endSubtitle" class="end-subtitle"></p>
+      <dl id="endStats" class="end-stats"></dl>
+      <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+        <button id="btnReplay" type="button" class="btn btn-gold btn-lg">🔄 Chơi lại</button>
+        
+      </div>
+    </div>
+  </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script><script>window.DETECTIVE_EMBEDDED = {"questions":[{"id":"1","text":"Trong bảng tính, công cụ xác thực dữ liệu (Data Validation) dùng để làm gì?","options":{"A":"Tự động tính tổng các khoản chi trong bảng","B":"Giới hạn và kiểm soát dữ liệu được nhập vào ô","C":"Vẽ biểu đồ từ dữ liệu của bảng tính","D":"Đổi màu các ô có dữ liệu quan trọng"},"notes":{"A":"Tính tổng là việc của hàm hoặc công thức, không phải của Data Validation.","B":"","C":"Vẽ biểu đồ là chức năng khác của phần mềm bảng tính.","D":"Đổi màu ô là định dạng, không phải xác thực dữ liệu."},"correct":"B","explanation":"Data Validation đặt điều kiện cho dữ liệu nhập vào ô, giúp hạn chế nhập sai và giữ dữ liệu thống nhất."},{"id":"2","text":"Trong bảng quản lí chi tiêu, em muốn ô \"Loại chi tiêu\" chỉ cho chọn một trong các mục: Ăn uống, Học tập, Đi lại, Giải trí từ danh sách thả xuống. Em nên chọn kiểu điều kiện nào trong Data Validation?","options":{"A":"Whole number (số nguyên)","B":"Date (ngày tháng)","C":"List (danh sách)","D":"Text length (độ dài văn bản)"},"notes":{"A":"Whole number chỉ dùng để giới hạn số nguyên, không tạo danh sách để chọn.","B":"Date chỉ dùng để giới hạn dữ liệu ngày tháng.","C":"","D":"Text length chỉ giới hạn số kí tự, không tạo danh sách thả xuống."},"correct":"C","explanation":"Kiểu List cho phép tạo danh sách thả xuống để người dùng chọn thay vì gõ tay, tránh gõ sai tên khoản chi."},{"id":"3","text":"Em muốn cột \"Số tiền\" chỉ nhận các số lớn hơn 0. Cách đặt điều kiện nào phù hợp?","options":{"A":"Chọn List và nhập các số 1, 2, 3","B":"Chọn Date và đặt khoảng thời gian","C":"Chọn Text length và đặt độ dài tối đa là 0","D":"Chọn Whole number, điều kiện lớn hơn 0"},"notes":{"A":"List chỉ cho chọn các giá trị liệt kê sẵn, không thể bao quát mọi số tiền lớn hơn 0.","B":"Date dùng cho dữ liệu ngày tháng, không dùng để giới hạn số tiền.","C":"Text length giới hạn số kí tự, không giới hạn giá trị của số.","D":""},"correct":"D","explanation":"Whole number hoặc Decimal cho phép đặt điều kiện về giá trị số, ví dụ lớn hơn 0, nên số tiền âm hoặc bằng 0 sẽ bị từ chối."},{"id":"4","text":"Khi đặt Error Alert kiểu Stop cho một ô, điều gì xảy ra nếu người dùng nhập dữ liệu không đúng điều kiện?","options":{"A":"Chỉ hiện thông báo nhưng vẫn cho nhập dữ liệu sai","B":"Hiện thông báo lỗi và không cho nhập dữ liệu sai vào ô","C":"Tự động sửa dữ liệu sai thành dữ liệu đúng","D":"Tự động xóa toàn bộ cột dữ liệu đang có"},"notes":{"A":"Kiểu Warning hoặc Information vẫn có thể cho nhập dữ liệu sai; kiểu Stop thì không.","B":"","C":"Data Validation không tự sửa dữ liệu, chỉ kiểm tra và thông báo.","D":"Công cụ này không xóa dữ liệu đã có trong bảng."},"correct":"B","explanation":"Kiểu Stop chặn hẳn việc nhập dữ liệu sai và hiện thông báo lỗi để người nhập sửa lại."},{"id":"5","text":"Trong Data Validation, thông báo nhập (Input Message) có tác dụng gì?","options":{"A":"Hiện lời hướng dẫn nên nhập gì khi người dùng chọn ô","B":"Báo lỗi sau khi người dùng nhập dữ liệu sai","C":"Khóa ô để không ai nhập được dữ liệu","D":"Tính tổng các giá trị đã nhập trong cột"},"notes":{"A":"","B":"Báo lỗi là chức năng của Error Alert, không phải Input Message.","C":"Input Message không khóa ô; nó chỉ hiện lời nhắc cho người nhập.","D":"Tính tổng là việc của hàm hoặc công thức."},"correct":"A","explanation":"Input Message hiện gợi ý ngay khi chọn ô, giúp người nhập biết cần nhập loại dữ liệu nào."}],"config":{"helpText":"Nhấn vào một cánh cửa để thám tử bước tới và mở cửa.\nMỗi cánh cửa có một câu hỏi, chỉ được trả lời một lần.\nEm có 3 mạng ❤️. Trả lời sai mất 1 mạng.\nHết mạng: GAME OVER. Trả lời hết các cửa khi còn mạng: chiến thắng.\n© 2026 GV. Vũ Nguyễn Hoàng Anh","characterId":"nui-lua","doorStyleId":"sam-set","shuffleQuestions":true,"shuffleAnswers":true,"soundEnabled":true,"musicEnabled":true}};</script><script>/**
+ * question-manager.js
+ * Lưu trữ và truy xuất danh sách câu hỏi đã được csv-manager kiểm tra hợp lệ.
+ */
+(function (global) {
+  'use strict';
+
+  const DG = (global.DetectiveGame = global.DetectiveGame || {});
+
+  class QuestionManager {
+    constructor() {
+      this.questions = [];
+      this.index = new Map();
+    }
+
+    /** Nạp danh sách câu hỏi (giữ nguyên thứ tự trong CSV). */
+    load(questions) {
+      this.questions = Array.isArray(questions) ? questions.slice() : [];
+      this.index = new Map(this.questions.map((question) => [question.id, question]));
+    }
+
+    clear() {
+      this.load([]);
+    }
+
+    get count() {
+      return this.questions.length;
+    }
+
+    getAll() {
+      return this.questions.slice();
+    }
+
+    getById(id) {
+      return this.index.get(String(id)) || null;
+    }
+
+    /** Kiểm tra lựa chọn có trùng đáp án đúng không. */
+    isCorrect(id, choice) {
+      const question = this.getById(id);
+      return Boolean(question) && question.correct === choice;
+    }
+  }
+
+  /* ---------- Đảo câu hỏi / đáp án cho mỗi lần chơi ---------- */
+
+  const OPTION_KEYS = ['A', 'B', 'C', 'D'];
+
+  /**
+   * Các mẫu câu nhắc tới đáp án theo VỊ TRÍ (chữ cái A-D, "các đáp án trên"...).
+   * Câu hỏi có nội dung như vậy sẽ giữ nguyên vị trí đáp án, vì đổi chỗ sẽ làm sai nghĩa.
+   * Các mẫu đều cần từ khoá (đáp án, phương án, cả, tất cả...) để không nhầm với địa chỉ ô như "B2:B10".
+   */
+  const POSITION_REFERENCE_PATTERNS = [
+    // "đáp án A", "phương án B", "ý C", "câu D"
+    /(?:^|[^\p{L}\p{N}])(?:[Đđ]áp án|[Pp]hương án|[Ll]ựa chọn|[Ýý]|[Cc]âu)\s*:?\s*[A-D](?![\p{L}\p{N}])/u,
+    // "Cả A và B", "Tất cả A, B và C"
+    /(?:[Cc]ả|[Tt]ất cả)\s+[A-D](?:\s*(?:,|và|&)\s*[A-D])+(?![\p{L}\p{N}])/u,
+    // "A, B đều đúng"
+    /(?:^|[^\p{L}\p{N}])[A-D](?:\s*(?:,|và)\s*[A-D])+\s+(?:đều|cùng)\s+(?:đúng|sai)/u,
+    // "các đáp án trên", "đáp án còn lại"
+    /(?:đáp án|phương án|lựa chọn|ý)\s+(?:trên|còn lại)/iu,
+    // "không có đáp án nào đúng"
+    /(?:không|chẳng)\s+(?:có\s+)?(?:đáp án|phương án|ý)\s+nào/iu,
+    // "tất cả đều đúng", "cả hai đều sai"
+    /(?:tất cả|cả\s+(?:hai|ba|bốn|[234]))\s+(?:(?:các\s+)?(?:đáp án|phương án|ý|lựa chọn)\s+)?(?:trên\s+)?đều\s+(?:đúng|sai)/iu
+  ];
+
+  function referencesAnswerPosition(question) {
+    const texts = [
+      question.text,
+      question.explanation,
+      ...OPTION_KEYS.map((key) => question.options[key]),
+      ...OPTION_KEYS.map((key) => question.notes[key])
+    ];
+    return texts.some((text) => {
+      const normalized = String(text || '').normalize('NFC');
+      return POSITION_REFERENCE_PATTERNS.some((pattern) => pattern.test(normalized));
+    });
+  }
+
+  /** Xáo trộn Fisher-Yates trên bản sao của mảng. */
+  function shuffleArray(items, random) {
+    const result = items.slice();
+    for (let i = result.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  function cloneQuestion(question) {
+    return {
+      id: question.id,
+      sourceId: question.id,
+      text: question.text,
+      options: Object.assign({}, question.options),
+      notes: Object.assign({}, question.notes),
+      correct: question.correct,
+      explanation: question.explanation
+    };
+  }
+
+  /** Đổi chỗ A-D; nội dung đáp án, ghi chú và đáp án đúng đi theo cùng nhau. */
+  function reorderOptions(question, random) {
+    const copy = cloneQuestion(question);
+    const order = shuffleArray(OPTION_KEYS, random); // order[i] = đáp án cũ được đặt ở vị trí mới thứ i
+    OPTION_KEYS.forEach((newKey, i) => {
+      copy.options[newKey] = question.options[order[i]];
+      copy.notes[newKey] = question.notes[order[i]];
+    });
+    copy.correct = OPTION_KEYS[order.indexOf(question.correct)];
+    return copy;
+  }
+
+  /**
+   * Tạo bộ câu hỏi cho MỘT lần chơi (không sửa dữ liệu gốc).
+   * - shuffleQuestions: đảo thứ tự câu hỏi; các cửa được đánh số lại 1..n theo vị trí (sourceId giữ stt gốc).
+   * - shuffleAnswers: đảo vị trí đáp án A-D ở mỗi câu (trừ câu nhắc tới đáp án theo chữ cái).
+   * Nếu cả hai đều tắt thì giữ nguyên thứ tự và stt như file CSV.
+   */
+  QuestionManager.prepare = function prepare(questions, settings = {}, random = Math.random) {
+    const shuffleQuestions = settings.shuffleQuestions === true;
+    const shuffleAnswers = settings.shuffleAnswers === true;
+    const prepared = questions.map((question) => (
+      shuffleAnswers && !referencesAnswerPosition(question)
+        ? reorderOptions(question, random)
+        : cloneQuestion(question)
+    ));
+    if (!shuffleQuestions) return prepared;
+    return shuffleArray(prepared, random).map((question, index) => (
+      Object.assign(question, { id: String(index + 1) })
+    ));
+  };
+
+  /** Danh sách stt các câu sẽ giữ nguyên vị trí đáp án khi bật "Đảo vị trí đáp án". */
+  QuestionManager.findLockedQuestions = function findLockedQuestions(questions) {
+    return questions.filter(referencesAnswerPosition).map((question) => question.id);
+  };
+
+  /** Chuỗi đại diện cho cách sắp xếp của một lần chơi (để tránh lặp lại y hệt lần trước). */
+  QuestionManager.signature = function signature(questions) {
+    return questions
+      .map((question) => `${question.sourceId}#${question.id}:${OPTION_KEYS.map((key) => question.options[key]).join('\u0001')}`)
+      .join('\u0002');
+  };
+
+  DG.QuestionManager = QuestionManager;
+})(window);
+</script><script>/**
+ * game.js
+ * Logic trò chơi (không thao tác DOM): mạng, trạng thái từng cửa, thắng/thua, thống kê.
+ *
+ * Trạng thái cửa: 'unanswered' | 'correct' | 'wrong'
+ * Pha trò chơi:   'idle' | 'playing' | 'won' | 'lost'
+ *
+ * Quy ước: mỗi câu chỉ trả lời một lần. Thắng khi tất cả cửa đã được trả lời
+ * và người chơi vẫn còn mạng. Thua khi mạng về 0.
+ */
+(function (global) {
+  'use strict';
+
+  const DG = (global.DetectiveGame = global.DetectiveGame || {});
+  const VALID_CHOICES = ['A', 'B', 'C', 'D'];
+
+  class Game {
+    constructor(questionManager, maxLives = 3) {
+      this.questionManager = questionManager;
+      this.maxLives = maxLives;
+      this.lives = maxLives;
+      this.phase = 'idle';
+      this.statuses = new Map();
+      this.currentId = null;
+    }
+
+    /** Bắt đầu (hoặc chơi lại) với bộ câu hỏi hiện có. */
+    start() {
+      this.lives = this.maxLives;
+      this.phase = 'playing';
+      this.currentId = null;
+      this.statuses = new Map(
+        this.questionManager.getAll().map((question) => [question.id, 'unanswered'])
+      );
+    }
+
+    getStatus(id) {
+      return this.statuses.get(String(id)) || 'unanswered';
+    }
+
+    /**
+     * Mở cửa. Trả về câu hỏi, hoặc null nếu không được phép mở
+     * (hết game, cửa đã trả lời, hoặc đang có cửa khác đang mở).
+     */
+    openDoor(id) {
+      const key = String(id);
+      if (this.phase !== 'playing') return null;
+      if (this.getStatus(key) !== 'unanswered') return null;
+      if (this.currentId !== null && this.currentId !== key) return null;
+      const question = this.questionManager.getById(key);
+      if (!question) return null;
+      this.currentId = key;
+      return question;
+    }
+
+    /** Hủy trạng thái "đang mở cửa" khi có lỗi bất thường. */
+    abortCurrentDoor() {
+      this.currentId = null;
+    }
+
+    /**
+     * Ghi nhận câu trả lời cho cửa đang mở.
+     * @returns {object|null} null nếu không hợp lệ (không đổi trạng thái).
+     */
+    submitAnswer(id, choice) {
+      const key = String(id);
+      if (this.phase !== 'playing' || this.currentId !== key) return null;
+      if (!VALID_CHOICES.includes(choice)) return null;
+      const question = this.questionManager.getById(key);
+      if (!question) return null;
+
+      const isCorrect = question.correct === choice;
+      this.statuses.set(key, isCorrect ? 'correct' : 'wrong');
+      if (!isCorrect) this.lives -= 1;
+      this.currentId = null;
+
+      if (this.lives <= 0) {
+        this.phase = 'lost';
+      } else if (this.getStats().unanswered === 0) {
+        this.phase = 'won';
+      }
+
+      return {
+        question,
+        choice,
+        isCorrect,
+        status: this.getStatus(key),
+        lives: this.lives,
+        phase: this.phase
+      };
+    }
+
+    getStats() {
+      let correct = 0;
+      let wrong = 0;
+      this.statuses.forEach((status) => {
+        if (status === 'correct') correct += 1;
+        else if (status === 'wrong') wrong += 1;
+      });
+      const total = this.statuses.size;
+      const answered = correct + wrong;
+      return {
+        total,
+        correct,
+        wrong,
+        answered,
+        unanswered: total - answered,
+        lives: this.lives,
+        maxLives: this.maxLives,
+        accuracy: answered > 0 ? Math.round((correct / answered) * 100) : 0
+      };
+    }
+  }
+
+  DG.Game = Game;
+})(window);
+</script><script>/**
+ * characters.js
+ * 7 nhân vật thám tử dạng chibi (SVG nội tuyến, không cần file ảnh).
+ * Mọi nhân vật dùng chung khung 64 x 92 để thay thế được cho nhau trong game.
+ * Nội dung SVG là hằng số trong mã nguồn (không lấy từ CSV).
+ */
+(function (global) {
+  'use strict';
+
+  const DG = (global.DetectiveGame = global.DetectiveGame || {});
+
+  const DEFAULT_ID = 'mu-nau';
+  const SKIN = '#f8d5b8';
+
+  /* ---------- Các bộ phận dùng chung ---------- */
+
+  const shadow = '<ellipse cx="32" cy="89" rx="17" ry="3" fill="rgba(0,0,0,.35)"/>';
+
+  const legs = (color) =>
+    `<rect x="23" y="78" width="7" height="10" rx="3.5" fill="${color}"/>` +
+    `<rect x="34" y="78" width="7" height="10" rx="3.5" fill="${color}"/>`;
+
+  const body = (color) => `<path d="M19 80 L21 61 Q32 55 43 61 L45 80 Z" fill="${color}"/>`;
+
+  const magnifier =
+    '<line x1="51" y1="71" x2="47" y2="77" stroke="#d4a94a" stroke-width="3" stroke-linecap="round"/>' +
+    '<circle cx="55" cy="64" r="7" fill="rgba(190,225,255,.5)" stroke="#d4a94a" stroke-width="2.5"/>' +
+    '<path d="M51.5 61 Q52.5 58 55 58" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+
+  const head = (skin = SKIN) => `<circle cx="32" cy="34" r="21" fill="${skin}"/>`;
+
+  const eyes = (iris = '#1d1d2b') =>
+    `<ellipse cx="24" cy="37" rx="3.4" ry="4.4" fill="${iris}"/>` +
+    `<ellipse cx="40" cy="37" rx="3.4" ry="4.4" fill="${iris}"/>` +
+    '<circle cx="25.2" cy="35.4" r="1.4" fill="#fff"/>' +
+    '<circle cx="41.2" cy="35.4" r="1.4" fill="#fff"/>';
+
+  const blush = (opacity = 0.6) =>
+    `<ellipse cx="17.5" cy="44" rx="3.2" ry="2" fill="#ff8f9c" opacity="${opacity}"/>` +
+    `<ellipse cx="46.5" cy="44" rx="3.2" ry="2" fill="#ff8f9c" opacity="${opacity}"/>`;
+
+  const smile = '<path d="M28.5 45 Q32 48.5 35.5 45" stroke="#8a4b3a" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+
+  /** Sọc ngang trên thân áo (thân là hình thang: cạnh trái đi từ (21,61) xuống (19,80)). */
+  const bodyEdge = (y) => 21 - (2 * (y - 61)) / 19;
+  const stripes = (color, ys = [64, 69, 74]) => ys.map((y) => {
+    const l1 = bodyEdge(y);
+    const l2 = bodyEdge(y + 2.5);
+    return `<polygon points="${l1},${y} ${64 - l1},${y} ${64 - l2},${y + 2.5} ${l2},${y + 2.5}" fill="${color}"/>`;
+  }).join('');
+
+  /** Biểu tượng thái cực (âm dương) tại (cx, cy) bán kính r. */
+  const taiji = (cx, cy, r) =>
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#23232b" stroke-width=".8"/>` +
+    `<path d="M${cx} ${cy - r} A${r} ${r} 0 0 1 ${cx} ${cy + r} A${r / 2} ${r / 2} 0 0 1 ${cx} ${cy} A${r / 2} ${r / 2} 0 0 0 ${cx} ${cy - r} Z" fill="#23232b"/>`;
+
+  const wrap = (id, inner) =>
+    `<svg viewBox="0 0 64 92" xmlns="http://www.w3.org/2000/svg" focusable="false" data-character="${id}">${inner}</svg>`;
+
+  /* ---------- 7 nhân vật ---------- */
+
+  const characters = [
+    {
+      id: 'mu-nau',
+      name: 'Thám tử Mũ nâu',
+      svg: wrap('mu-nau',
+        shadow + legs('#2a2d3a') + body('#9a7440') +
+        '<rect x="20" y="70" width="24" height="3" fill="#5b4220"/>' +
+        '<path d="M27 58 L32 66 L37 58 Z" fill="#f4efe3"/>' +
+        magnifier + head() +
+        '<path d="M12 30 Q14 16 32 15 Q50 16 52 30 Q44 22 32 22 Q20 22 12 30 Z" fill="#5a3a1c"/>' +
+        eyes() + blush() + smile +
+        '<ellipse cx="32" cy="17" rx="25" ry="5" fill="#5b4220"/>' +
+        '<path d="M16 17 Q16 1 32 1 Q48 1 48 17 Z" fill="#7a5a2e"/>' +
+        '<rect x="16" y="12" width="32" height="4" fill="#3b2a14"/>')
+    },
+    {
+      id: 'ao-gio',
+      name: 'Thám tử Áo gió',
+      svg: wrap('ao-gio',
+        shadow + legs('#3b3f4d') + body('#cdb98e') +
+        '<path d="M21 61 L28 57 L30 68 Z" fill="#b39d6c"/><path d="M43 61 L36 57 L34 68 Z" fill="#b39d6c"/>' +
+        '<rect x="20" y="70" width="24" height="3" fill="#8c7444"/><rect x="30" y="69" width="4" height="5" rx="1" fill="#d4a94a"/>' +
+        magnifier + head() +
+        '<path d="M12 30 Q14 16 32 15 Q50 16 52 30 Q46 24 32 24 Q18 24 12 30 Z" fill="#23232b"/>' +
+        eyes() + blush() + smile +
+        '<ellipse cx="32" cy="18" rx="26" ry="5.5" fill="#5f6672"/>' +
+        '<path d="M18 18 Q18 4 26 3 Q32 7 38 3 Q46 4 46 18 Z" fill="#7b8391"/>' +
+        '<rect x="18" y="13" width="28" height="4" fill="#20232b"/>')
+    },
+    {
+      id: 'mu-noi',
+      name: 'Nữ thám tử Mũ nồi',
+      svg: wrap('mu-noi',
+        shadow + legs('#3a2a3d') +
+        '<path d="M8 40 Q6 12 32 11 Q58 12 56 40 Q56 56 50 58 L14 58 Q8 56 8 40 Z" fill="#7b3f2a"/>' +
+        body('#a3283a') +
+        '<path d="M27 58 L32 66 L37 58 Z" fill="#f4efe3"/>' +
+        '<path d="M32 61 L26 57 L26 65 Z M32 61 L38 57 L38 65 Z" fill="#ffd166"/><circle cx="32" cy="61" r="2" fill="#e0a92e"/>' +
+        magnifier + head('#fadccb') +
+        '<path d="M12 30 Q20 14 32 15 Q44 14 52 30 Q44 24 38 25 Q34 20 28 25 Q20 24 12 30 Z" fill="#7b3f2a"/>' +
+        eyes('#3b2a4a') + blush(0.7) + smile +
+        '<path d="M14 20 Q14 6 34 5 Q52 6 50 20 Q32 14 14 20 Z" fill="#c43a50"/>' +
+        '<path d="M14 20 Q32 15 50 20 L50 23 Q32 18 14 23 Z" fill="#8f1f33"/>' +
+        '<circle cx="36" cy="4" r="3" fill="#c43a50"/>')
+    },
+    {
+      id: 'nhi',
+      name: 'Thám tử nhí',
+      svg: wrap('nhi',
+        shadow + legs('#3b5aa8') + body('#f2c230') +
+        '<rect x="31" y="60" width="2" height="19" fill="#d89b10"/>' +
+        magnifier +
+        '<path d="M11 33 Q7 26 13 23 Q12 30 17 31 Z M53 33 Q57 26 51 23 Q52 30 47 31 Z" fill="#d9772b"/>' +
+        head() + eyes() + blush() + smile +
+        '<circle cx="22.5" cy="42" r=".8" fill="#c98a5a"/><circle cx="25" cy="43.5" r=".8" fill="#c98a5a"/>' +
+        '<circle cx="41.5" cy="43.5" r=".8" fill="#c98a5a"/><circle cx="39" cy="42" r=".8" fill="#c98a5a"/>' +
+        '<path d="M13 24 Q13 5 32 5 Q51 5 51 24 Z" fill="#2f6fd6"/>' +
+        '<path d="M32 5 L32 22" stroke="#1f4fa3" stroke-width="1"/><circle cx="32" cy="5" r="2" fill="#fff"/>' +
+        '<path d="M12 24 Q32 31 52 24 Q54 19 48 20 Q32 24 16 20 Q10 19 12 24 Z" fill="#1f4fa3"/>')
+    },
+    {
+      id: 'bi-an',
+      name: 'Thám tử Bí ẩn',
+      svg: wrap('bi-an',
+        shadow + legs('#1b1c29') + body('#2b2d3e') +
+        '<path d="M20 62 L28 56 L30 66 Z M44 62 L36 56 L34 66 Z" fill="#1b1c29"/>' +
+        '<path d="M30 60 L34 60 L33 72 L31 72 Z" fill="#b3263a"/>' +
+        magnifier + head('#efd3c0') +
+        '<rect x="16" y="31" width="14" height="10" rx="4.5" fill="#15151d"/>' +
+        '<rect x="34" y="31" width="14" height="10" rx="4.5" fill="#15151d"/>' +
+        '<rect x="30" y="34" width="4" height="2" fill="#15151d"/>' +
+        '<path d="M19 34 L23 34 M37 34 L41 34" stroke="#8fa0ff" stroke-width="1.6" stroke-linecap="round"/>' +
+        blush(0.35) +
+        '<path d="M28 46 Q33 48.5 38 44" stroke="#8a4b3a" stroke-width="1.7" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="32" cy="17" rx="27" ry="6" fill="#15151d"/>' +
+        '<path d="M17 17 Q17 3 32 3 Q47 3 47 17 Z" fill="#23242f"/>' +
+        '<rect x="17" y="12" width="30" height="4" fill="#b3263a"/>')
+    },
+    {
+      id: 'meo',
+      name: 'Thám tử Mèo',
+      svg: wrap('meo',
+        shadow +
+        `<path d="M44 76 Q59 75 56 60" stroke="#f2a65a" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+        legs('#f2a65a') + body('#8a5a2b') +
+        '<ellipse cx="32" cy="65" rx="6" ry="5" fill="#fff6e6"/>' +
+        '<path d="M32 60 L27 57 L27 63 Z M32 60 L37 57 L37 63 Z" fill="#b3263a"/>' +
+        magnifier +
+        '<path d="M12 28 L14 6 L28 16 Z" fill="#f2a65a"/><path d="M16.5 23 L16.8 11.5 L24 16.5 Z" fill="#ffb6c1"/>' +
+        '<path d="M52 28 L50 6 L36 16 Z" fill="#f2a65a"/><path d="M47.5 23 L47.2 11.5 L40 16.5 Z" fill="#ffb6c1"/>' +
+        head('#f2a65a') +
+        '<path d="M32 14 L32 21 M25.5 15.5 L27 21 M38.5 15.5 L37 21" stroke="#c9742f" stroke-width="2" stroke-linecap="round"/>' +
+        eyes('#2d8a57') +
+        '<ellipse cx="32" cy="45" rx="8" ry="5.5" fill="#fff6e6"/>' +
+        '<path d="M30 42 L34 42 L32 44.5 Z" fill="#e0707f"/>' +
+        '<path d="M32 44.5 L32 46.5 M32 46.5 Q29 49 27 47.5 M32 46.5 Q35 49 37 47.5" stroke="#8a4b3a" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+        '<path d="M15 41 L4 39 M15 45 L4 46 M49 41 L60 39 M49 45 L60 46" stroke="#6b4a2a" stroke-width="1" stroke-linecap="round"/>')
+    },
+    {
+      id: 'robot',
+      name: 'Thám tử Robot',
+      svg: wrap('robot',
+        shadow + legs('#8a97a6') +
+        '<rect x="19" y="57" width="26" height="23" rx="7" fill="#5b7a99"/>' +
+        '<circle cx="32" cy="68" r="3.6" fill="#ffd166"/>' +
+        magnifier +
+        '<line x1="32" y1="14" x2="32" y2="6" stroke="#7a8794" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<circle cx="32" cy="4.5" r="3.2" fill="#e0566b"/>' +
+        '<rect x="5" y="30" width="7" height="13" rx="3.5" fill="#8a97a6"/>' +
+        '<rect x="52" y="30" width="7" height="13" rx="3.5" fill="#8a97a6"/>' +
+        '<rect x="11" y="13" width="42" height="42" rx="15" fill="#cfd8e3" stroke="#8a97a6" stroke-width="2"/>' +
+        '<rect x="16" y="26" width="32" height="19" rx="9" fill="#12303a"/>' +
+        '<ellipse cx="25" cy="35.5" rx="4" ry="5" fill="#5ef2ff"/><ellipse cx="39" cy="35.5" rx="4" ry="5" fill="#5ef2ff"/>' +
+        '<circle cx="26.2" cy="33.8" r="1.4" fill="#fff"/><circle cx="40.2" cy="33.8" r="1.4" fill="#fff"/>' +
+        '<circle cx="17" cy="50" r="2.2" fill="#ffb4bf" opacity=".8"/><circle cx="47" cy="50" r="2.2" fill="#ffb4bf" opacity=".8"/>' +
+        '<path d="M27 50 Q32 54 37 50" stroke="#5b7a99" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    },
+    {
+      id: 'nui-lua',
+      name: 'Thám tử Núi lửa',
+      svg: wrap('nui-lua',
+        shadow + legs('#2a1f1d') + body('#3a2f2c') +
+        '<path d="M32 58 L29.5 66 L34.5 72 L31 80" stroke="#ff7a1a" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<rect x="20" y="70" width="24" height="3" fill="#ff7a1a"/>' +
+        magnifier + head('#f0c39a') +
+        '<ellipse cx="46" cy="43" rx="3.2" ry="1.9" fill="#3a2a22" opacity=".55"/>' +
+        eyes('#4a2410') + blush(0.5) + smile +
+        '<path d="M11 29 Q9 17 15 10 Q17 16 21 14 Q22 5 29 1 Q30 9 35 8 Q40 3 43 11 Q49 8 50 16 Q55 21 53 29 Q44 21 32 21 Q20 21 11 29 Z" fill="#ff6a1a"/>' +
+        '<path d="M21 25 Q23 15 28 12 Q30 18 34 15 Q39 13 41 24 Q32 19 21 25 Z" fill="#ffd35a"/>' +
+        '<rect x="12" y="19" width="40" height="3.5" rx="1.7" fill="#5a3a1c"/>' +
+        '<circle cx="23" cy="20.5" r="5" fill="#ffb347" stroke="#3a2a1c" stroke-width="2"/>' +
+        '<circle cx="41" cy="20.5" r="5" fill="#ffb347" stroke="#3a2a1c" stroke-width="2"/>' +
+        '<path d="M20.5 19 Q22 17.5 24 18 M38.5 19 Q40 17.5 42 18" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>')
+    },
+    {
+      id: 'bien-kho',
+      name: 'Thám tử Biển khơi',
+      svg: wrap('bien-kho',
+        shadow + legs('#1f3a6b') + body('#f4f4f4') + stripes('#2c5aa0') +
+        '<path d="M26 58 L32 67 L38 58 Z" fill="#e0443a"/>' +
+        magnifier + head() +
+        '<path d="M13 31 Q11 22 18 20 L21 29 Z M51 31 Q53 22 46 20 L43 29 Z" fill="#5a3a1c"/>' +
+        eyes() + blush() + smile +
+        '<path d="M17 18 Q17 4 32 4 Q47 4 47 18 Z" fill="#f4f4f4"/>' +
+        '<rect x="17" y="14" width="30" height="4" fill="#1f3a6b"/>' +
+        '<ellipse cx="32" cy="19" rx="16" ry="3.5" fill="#14233f"/>' +
+        '<circle cx="32" cy="10" r="3.2" fill="#d4a94a"/>' +
+        '<path d="M32 7.6 V12.6 M29.6 10.8 Q32 14.6 34.4 10.8" stroke="#8a6a1c" stroke-width=".9" fill="none" stroke-linecap="round"/>')
+    },
+    {
+      id: 'dao-si',
+      name: 'Thám tử Đạo sĩ',
+      svg: wrap('dao-si',
+        shadow + legs('#23232b') + body('#e3b23c') +
+        '<path d="M24 58 L32 72 L40 58" stroke="#23232b" stroke-width="3" fill="none" stroke-linejoin="round"/>' +
+        '<rect x="19.5" y="70" width="25" height="3" fill="#8b1e2d"/>' +
+        taiji(32, 77, 2.6) +
+        magnifier +
+        '<circle cx="32" cy="9" r="6" fill="#4a4a66"/>' +
+        '<path d="M28.5 6.5 Q31 4.5 34 6" stroke="#8a8aa8" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+        head() +
+        '<path d="M11 31 Q12 13 32 13 Q52 13 53 31 Q44 21 32 21 Q20 21 11 31 Z" fill="#4a4a66"/>' +
+        '<line x1="24.5" y1="8" x2="39.5" y2="8" stroke="#d4a94a" stroke-width="2" stroke-linecap="round"/>' +
+        '<rect x="13" y="19.5" width="38" height="4" fill="#f2c230"/>' +
+        taiji(32, 21.5, 3.4) +
+        eyes() + blush() +
+        '<path d="M27.5 43 Q30 41.5 32 43 Q34 41.5 36.5 43" stroke="#23232b" stroke-width="1.3" fill="none" stroke-linecap="round"/>' +
+        smile)
+    }
+  ];
+
+  const byId = new Map(characters.map((character) => [character.id, character]));
+
+  /** Trả về nhân vật theo id; id không hợp lệ thì trả về nhân vật mặc định. */
+  function getById(id) {
+    return byId.get(id) || byId.get(DEFAULT_ID);
+  }
+
+  function isValid(id) {
+    return byId.has(id);
+  }
+
+  DG.Characters = {
+    DEFAULT_ID,
+    list: characters,
+    getById,
+    isValid
+  };
+})(window);
+</script><script>/**
+ * door-styles.js
+ * Danh sách các mẫu cánh cửa của vụ án. Hình dạng từng mẫu được vẽ bằng CSS
+ * (css/style.css, các quy tắc [data-door-style="<id>"]); module này chỉ giữ
+ * danh sách id/tên và kiểm tra id hợp lệ. Mọi mẫu đều là cánh cửa hình chữ nhật.
+ */
+(function (global) {
+  'use strict';
+
+  const DG = (global.DetectiveGame = global.DetectiveGame || {});
+
+  const DEFAULT_ID = 'go';
+
+  const styles = [
+    { id: 'go', name: 'Cửa gỗ cổ điển' },
+    { id: 'ham', name: 'Cửa hầm sắt' },
+    { id: 'ma-am', name: 'Cửa ma ám' },
+    { id: 'dien-tu', name: 'Cửa điện tử' },
+    { id: 'lau-dai', name: 'Cổng lâu đài' },
+    { id: 'vu-tru', name: 'Cửa vũ trụ' },
+    { id: 'bien-kho', name: 'Cửa biển khơi' },
+    { id: 'nui-lua', name: 'Cửa núi lửa' },
+    { id: 'ma-quai', name: 'Cửa ma quái' },
+    { id: 'sam-set', name: 'Cửa sấm sét' },
+    { id: 'rung-sau', name: 'Cửa rừng sâu' }
+  ];
+
+  const byId = new Map(styles.map((style) => [style.id, style]));
+
+  /** Trả về mẫu cửa theo id; id không hợp lệ thì trả về mẫu mặc định. */
+  function getById(id) {
+    return byId.get(id) || byId.get(DEFAULT_ID);
+  }
+
+  function isValid(id) {
+    return byId.has(id);
+  }
+
+  DG.DoorStyles = { DEFAULT_ID, list: styles, getById, isValid };
+})(window);
+</script><script>/**
+ * ui-manager.js
+ * Toàn bộ thao tác DOM và hiệu ứng. Nội dung từ CSV luôn được gán bằng textContent
+ * (không dùng innerHTML) để tránh chèn mã HTML.
+ */
+(function (global) {
+  'use strict';
+
+  const DG = (global.DetectiveGame = global.DetectiveGame || {});
+  const OPTION_KEYS = ['A', 'B', 'C', 'D'];
+  const MAX_ERRORS_SHOWN = 20;
+  const CONFETTI_COLORS = ['#d4a94a', '#e6c36a', '#2e8b57', '#4aa3df', '#e0566b', '#f4efe3'];
+
+  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  class UIManager {
+    constructor(doc = document) {
+      this.doc = doc;
+      const byId = (id) => doc.getElementById(id);
+
+      this.el = {
+        screenStart: byId('screenStart'),
+        startTabs: byId('startTabs'),
+        resultPlaceholder: byId('resultPlaceholder'),
+        screenGame: byId('screenGame'),
+        csvStatus: byId('csvStatus'),
+        btnStart: byId('btnStart'),
+        btnExport: byId('btnExport'),
+        btnHelp: byId('btnHelp'),
+        helpModal: byId('helpModal'),
+        helpText: byId('helpText'),
+        configHelpText: byId('configHelpText'),
+        exportStatus: byId('exportStatus'),
+        progressText: byId('progressText'),
+        hearts: byId('hearts'),
+        hall: byId('hall'),
+        detective: byId('detective'),
+        detectiveBody: this.doc.querySelector('#detective .detective-body'),
+        characterPicker: byId('characterPicker'),
+        doorStylePicker: byId('doorStylePicker'),
+        cfgShuffleQuestions: byId('cfgShuffleQuestions'),
+        cfgShuffleAnswers: byId('cfgShuffleAnswers'),
+        cfgSoundEnabled: byId('cfgSoundEnabled'),
+        cfgMusicEnabled: byId('cfgMusicEnabled'),
+        btnMusicPreview: byId('btnMusicPreview'),
+        musicPreviewName: byId('musicPreviewName'),
+        modal: byId('questionModal'),
+        modalTitle: byId('modalTitle'),
+        questionText: byId('questionText'),
+        answerList: byId('answerList'),
+        feedbackBox: byId('feedbackBox'),
+        feedbackTitle: byId('feedbackTitle'),
+        feedbackNote: byId('feedbackNote'),
+        feedbackAnswer: byId('feedbackAnswer'),
+        feedbackExplain: byId('feedbackExplain'),
+        btnContinue: byId('btnContinue'),
+        damageFlash: byId('damageFlash'),
+        endOverlay: byId('endOverlay'),
+        endTitle: byId('endTitle'),
+        endSubtitle: byId('endSubtitle'),
+        endStats: byId('endStats'),
+        confetti: byId('confetti'),
+        btnReplay: byId('btnReplay'),
+        btnNewCsv: byId('btnNewCsv')
+      };
+
+      this.modal = new global.bootstrap.Modal(this.el.modal, { backdrop: 'static', keyboard: false });
+      this.helpModal = new global.bootstrap.Modal(this.el.helpModal);
+      this.shownPromise = Promise.resolve();
+      this.currentDoorId = null;
+      this.setCharacter(DG.Characters.DEFAULT_ID);
+      this.setDoorStyle(DG.DoorStyles.DEFAULT_ID);
+
+      global.addEventListener('resize', () => this.repositionDetective());
+      // Khi chuyển lại sang tab Kết quả, đặt lại vị trí thám tử theo kích thước hiện tại.
+      if (this.el.startTabs) {
+        this.el.startTabs.addEventListener('shown.bs.tab', () => this.repositionDetective());
+      }
+    }
+
+    /* ---------- Màn hình ---------- */
+
+    /**
+     * 'game': hiện màn chơi (trong tab Kết quả của giáo viên; bản học sinh không có tab).
+     * 'start': ẩn màn chơi, về tab Trò chơi.
+     */
+    showScreen(name) {
+      const isGame = name === 'game';
+      this.el.screenGame.classList.toggle('d-none', !isGame);
+      if (this.el.resultPlaceholder) this.el.resultPlaceholder.classList.toggle('d-none', isGame);
+      this.activateTab(isGame ? 'tabResultBtn' : 'tabGameBtn');
+    }
+
+    /** Chuyển sang một tab của màn hình giáo viên (bỏ qua nếu không có tab, ví dụ bản học sinh). */
+    activateTab(buttonId) {
+      const button = this.doc.getElementById(buttonId);
+      if (button) global.bootstrap.Tab.getOrCreateInstance(button).show();
+    }
+
+    showFatalError(message) {
+      this.el.csvStatus.replaceChildren(this.buildAlert('err', message));
+      this.setStartEnabled(false);
+    }
+
+    /* ---------- Trạng thái import CSV ---------- */
+
+    buildAlert(kind, title, items = []) {
+      const box = this.doc.createElement('div');
+      box.className = `csv-alert ${kind}`;
+      const strong = this.doc.createElement('strong');
+      strong.textContent = title;
+      box.appendChild(strong);
+      if (items.length > 0) {
+        const list = this.doc.createElement('ul');
+        items.slice(0, MAX_ERRORS_SHOWN).forEach((item) => {
+          const li = this.doc.createElement('li');
+          li.textContent = item;
+          list.appendChild(li);
+        });
+        if (items.length > MAX_ERRORS_SHOWN) {
+          const li = this.doc.createElement('li');
+          li.textContent = `... và ${items.length - MAX_ERRORS_SHOWN} lỗi khác.`;
+          list.appendChild(li);
+        }
+        box.appendChild(list);
+      }
+      return box;
+    }
+
+    /** Hiển thị kết quả kiểm tra CSV. */
+    showCsvResult({ fileName, questionCount, errors, warnings }) {
+      const nodes = [];
+      if (errors.length > 0) {
+        nodes.push(this.buildAlert('err', `❌ File "${fileName}" không hợp lệ (${errors.length} lỗi):`, errors));
+      } else {
+        nodes.push(this.buildAlert('ok', `✅ File "${fileName}" hợp lệ: ${questionCount} câu hỏi.`));
+      }
+      if (warnings.length > 0) {
+        nodes.push(this.buildAlert('warn', '⚠️ Lưu ý:', warnings));
+      }
+      this.el.csvStatus.replaceChildren(...nodes);
+    }
+
+    clearCsvResult() {
+      this.el.csvStatus.replaceChildren();
+      this.clearExportResult();
+    }
+
+    /** Bật/tắt các nút chỉ dùng được khi CSV hợp lệ (Bắt đầu, Xuất file). */
+    setStartEnabled(enabled) {
+      this.el.btnStart.disabled = !enabled;
+      if (this.el.btnExport) this.el.btnExport.disabled = !enabled;
+    }
+
+    setExportBusy(isBusy) {
+      if (!this.el.btnExport) return;
+      this.el.btnExport.disabled = isBusy;
+      this.el.btnExport.textContent = isBusy
+        ? '⏳ Đang tạo file...'
+        : '📦 Xuất file HTML cho học sinh';
+    }
+
+    showExportResult(kind, message) {
+      if (!this.el.exportStatus) return;
+      this.el.exportStatus.replaceChildren(this.buildAlert(kind, message));
+    }
+
+    clearExportResult() {
+      if (this.el.exportStatus) this.el.exportStatus.replaceChildren();
+    }
+
+    /* ---------- Nhân vật thám tử ---------- */
+
+    /** Đổi hình nhân vật thám tử trong màn chơi (id không hợp lệ -> nhân vật mặc định). */
+    setCharacter(id) {
+      // SVG là hằng số trong characters.js, không phải dữ liệu người dùng nhập.
+      this.el.detectiveBody.innerHTML = DG.Characters.getById(id).svg;
+    }
+
+    /** Vẽ danh sách 7 nhân vật trong mục Cấu hình; onSelect(id) được gọi khi giáo viên chọn. */
+    renderCharacterPicker(selectedId, onSelect) {
+      const picker = this.el.characterPicker;
+      if (!picker) return;
+      const current = DG.Characters.getById(selectedId).id;
+      const fragment = this.doc.createDocumentFragment();
+
+      DG.Characters.list.forEach((character) => {
+        const option = this.doc.createElement('button');
+        option.type = 'button';
+        option.className = 'character-option';
+        option.dataset.id = character.id;
+        option.setAttribute('role', 'radio');
+        option.innerHTML = character.svg;
+        const label = this.doc.createElement('span');
+        label.textContent = character.name;
+        option.appendChild(label);
+        option.addEventListener('click', () => {
+          this.markSelectedCharacter(character.id);
+          onSelect(character.id);
+        });
+        fragment.appendChild(option);
+      });
+
+      picker.replaceChildren(fragment);
+      this.markSelectedCharacter(current);
+    }
+
+    markSelectedCharacter(id) {
+      const picker = this.el.characterPicker;
+      if (!picker) return;
+      picker.querySelectorAll('.character-option').forEach((option) => {
+        const isSelected = option.dataset.id === id;
+        option.classList.toggle('is-selected', isSelected);
+        option.setAttribute('aria-checked', String(isSelected));
+      });
+    }
+
+    /* ---------- Tuỳ chọn đảo câu hỏi / đáp án (mục Cấu hình) ---------- */
+
+    getShuffleSettings() {
+      return {
+        shuffleQuestions: this.el.cfgShuffleQuestions ? this.el.cfgShuffleQuestions.checked : false,
+        shuffleAnswers: this.el.cfgShuffleAnswers ? this.el.cfgShuffleAnswers.checked : false
+      };
+    }
+
+    setShuffleSettings({ shuffleQuestions, shuffleAnswers }) {
+      if (this.el.cfgShuffleQuestions) this.el.cfgShuffleQuestions.checked = shuffleQuestions;
+      if (this.el.cfgShuffleAnswers) this.el.cfgShuffleAnswers.checked = shuffleAnswers;
+    }
+
+    /* ---------- Bật/tắt âm thanh (mục Cấu hình) ---------- */
+
+    getSoundEnabled() {
+      return this.el.cfgSoundEnabled ? this.el.cfgSoundEnabled.checked : true;
+    }
+
+    setSoundEnabled(enabled) {
+      if (this.el.cfgSoundEnabled) this.el.cfgSoundEnabled.checked = enabled;
+    }
+
+    getMusicEnabled() {
+      return this.el.cfgMusicEnabled ? this.el.cfgMusicEnabled.checked : true;
+    }
+
+    setMusicEnabled(enabled) {
+      if (this.el.cfgMusicEnabled) this.el.cfgMusicEnabled.checked = enabled;
+    }
+
+    /** Nút nghe thử nhạc nền: đang phát thì hiện "Dừng", tên bản nhạc ở bên cạnh. */
+    setMusicPreview(playing, name = '') {
+      const button = this.el.btnMusicPreview;
+      if (!button) return;
+      button.textContent = playing ? '⏹ Dừng nhạc nghe thử' : '🎵 Nghe thử nhạc nền của mẫu cửa đã chọn';
+      button.setAttribute('aria-pressed', String(playing));
+      if (this.el.musicPreviewName) this.el.musicPreviewName.textContent = playing ? name : '';
+    }
+
+    /* ---------- Cấu hình / biểu tượng "?" ---------- */
+
+    /** Nội dung mô tả giáo viên nhập trong mục Cấu hình (chỉ có ở màn hình giáo viên). */
+    getConfigHelpText() {
+      return this.el.configHelpText ? this.el.configHelpText.value.trim() : '';
+    }
+
+    setConfigHelpText(text) {
+      if (this.el.configHelpText) this.el.configHelpText.value = text || '';
+    }
+
+    /** Gán nội dung cho biểu tượng "?"; nội dung rỗng thì ẩn biểu tượng. */
+    setHelpContent(text) {
+      const content = typeof text === 'string' ? text.trim() : '';
+      this.el.helpText.textContent = content;
+      this.el.btnHelp.classList.toggle('d-none', content === '');
+    }
+
+    showHelp() {
+      this.helpModal.show();
+    }
+
+    /* ---------- HUD ---------- */
+
+    updateHud(stats) {
+      this.el.progressText.textContent =
+        `Đã mở ${stats.answered}/${stats.total} cửa · Đúng: ${stats.correct} · Sai: ${stats.wrong}`;
+    }
+
+    /** Vẽ lại số mạng. breakingIndex: chỉ số trái tim vừa mất (để chạy hiệu ứng). */
+    renderHearts(lives, maxLives, breakingIndex = -1) {
+      const fragment = this.doc.createDocumentFragment();
+      for (let i = 0; i < maxLives; i += 1) {
+        const heart = this.doc.createElement('span');
+        heart.className = 'heart';
+        heart.textContent = '❤️';
+        if (i >= lives) heart.classList.add('lost');
+        if (i === breakingIndex) heart.classList.add('breaking');
+        fragment.appendChild(heart);
+      }
+      this.el.hearts.replaceChildren(fragment);
+      this.el.hearts.setAttribute('aria-label', `Còn ${lives}/${maxLives} mạng`);
+    }
+
+    flashDamage() {
+      const flash = this.el.damageFlash;
+      flash.classList.remove('active');
+      void flash.offsetWidth; // khởi động lại animation
+      flash.classList.add('active');
+    }
+
+    /* ---------- Cửa ---------- */
+
+    renderDoors(questions, getStatus, onDoorClick) {
+      this.el.hall.querySelectorAll('.door').forEach((door) => door.remove());
+      const fragment = this.doc.createDocumentFragment();
+
+      questions.forEach((question) => {
+        const door = this.createDoorElement(question.id, 'button');
+        door.dataset.id = question.id;
+        door.setAttribute('aria-label', `Cửa số ${question.id}`);
+
+        this.applyDoorStatus(door, getStatus(question.id));
+        door.addEventListener('click', () => onDoorClick(question.id));
+        fragment.appendChild(door);
+      });
+
+      this.el.hall.appendChild(fragment);
+    }
+
+    /**
+     * Tạo cấu trúc một cánh cửa (dùng cho màn chơi và cho ô xem trước mẫu cửa).
+     * Cửa thật dùng class "door"; ô xem trước dùng class riêng "door-preview" để không lẫn với cửa thật.
+     */
+    createDoorElement(label, tag = 'button', className = 'door') {
+      const door = this.doc.createElement(tag);
+      if (tag === 'button') door.type = 'button';
+      door.className = className;
+
+      const frame = this.doc.createElement('span');
+      frame.className = 'door-frame';
+      const inside = this.doc.createElement('span');
+      inside.className = 'door-inside';
+      const mark = this.doc.createElement('span');
+      mark.className = 'door-mark';
+      const panel = this.doc.createElement('span');
+      panel.className = 'door-panel';
+      const number = this.doc.createElement('span');
+      number.className = 'door-number';
+      number.textContent = label;
+      const knob = this.doc.createElement('span');
+      knob.className = 'door-knob';
+      panel.append(number, knob);
+      frame.append(inside, mark, panel);
+      door.appendChild(frame);
+      return door;
+    }
+
+    /* ---------- Mẫu cánh cửa ---------- */
+
+    /** Đổi mẫu cánh cửa của cả hành lang (id không hợp lệ -> mẫu mặc định). */
+    setDoorStyle(id) {
+      this.el.hall.dataset.doorStyle = DG.DoorStyles.getById(id).id;
+    }
+
+    /** Vẽ danh sách mẫu cửa trong mục Cấu hình; onSelect(id) được gọi khi giáo viên chọn. */
+    renderDoorStylePicker(selectedId, onSelect) {
+      const picker = this.el.doorStylePicker;
+      if (!picker) return;
+      const current = DG.DoorStyles.getById(selectedId).id;
+      const fragment = this.doc.createDocumentFragment();
+
+      DG.DoorStyles.list.forEach((style) => {
+        const option = this.doc.createElement('button');
+        option.type = 'button';
+        option.className = 'door-option';
+        option.dataset.id = style.id;
+        option.setAttribute('role', 'radio');
+
+        const wrap = this.doc.createElement('span');
+        wrap.className = 'door-preview-wrap';
+        wrap.dataset.doorStyle = style.id;
+        wrap.appendChild(this.createDoorElement('1', 'span', 'door-preview'));
+
+        const label = this.doc.createElement('span');
+        label.textContent = style.name;
+        option.append(wrap, label);
+        option.addEventListener('click', () => {
+          this.markSelectedDoorStyle(style.id);
+          onSelect(style.id);
+        });
+        fragment.appendChild(option);
+      });
+
+      picker.replaceChildren(fragment);
+      this.markSelectedDoorStyle(current);
+    }
+
+    markSelectedDoorStyle(id) {
+      const picker = this.el.doorStylePicker;
+      if (!picker) return;
+      picker.querySelectorAll('.door-option').forEach((option) => {
+        const isSelected = option.dataset.id === id;
+        option.classList.toggle('is-selected', isSelected);
+        option.setAttribute('aria-checked', String(isSelected));
+      });
+    }
+
+    getDoorElement(id) {
+      return this.el.hall.querySelector(`.door[data-id="${String(id)}"]`);
+    }
+
+    applyDoorStatus(door, status) {
+      door.classList.remove('is-opening', 'is-correct', 'is-wrong');
+      if (status === 'correct') door.classList.add('is-correct');
+      if (status === 'wrong') door.classList.add('is-wrong');
+      door.disabled = status !== 'unanswered';
+    }
+
+    updateDoorStatus(id, status) {
+      const door = this.getDoorElement(id);
+      if (door) this.applyDoorStatus(door, status);
+    }
+
+    /** Hiệu ứng mở cửa. */
+    async openDoor(id) {
+      const door = this.getDoorElement(id);
+      if (!door) return;
+      door.classList.add('is-opening');
+      await delay(750);
+    }
+
+    /* ---------- Thám tử ---------- */
+
+    setDetectivePosition(left, top, animate) {
+      const detective = this.el.detective;
+      const previousLeft = parseFloat(detective.style.left) || 0;
+      if (!animate) detective.classList.add('no-anim');
+      detective.classList.toggle('face-left', left < previousLeft);
+      detective.style.left = `${left}px`;
+      detective.style.top = `${top}px`;
+      if (!animate) {
+        void detective.offsetWidth;
+        detective.classList.remove('no-anim');
+      }
+    }
+
+    getHomePosition() {
+      const detective = this.el.detective;
+      return {
+        left: 12,
+        top: Math.max(0, this.el.hall.clientHeight - detective.offsetHeight - 10)
+      };
+    }
+
+    getDoorStandPosition(door) {
+      const detective = this.el.detective;
+      return {
+        left: door.offsetLeft + door.offsetWidth / 2 - detective.offsetWidth / 2,
+        top: door.offsetTop + door.offsetHeight - detective.offsetHeight + 30
+      };
+    }
+
+    resetDetective() {
+      this.currentDoorId = null;
+      const home = this.getHomePosition();
+      this.el.detective.classList.remove('face-left');
+      this.setDetectivePosition(home.left, home.top, false);
+    }
+
+    repositionDetective() {
+      if (this.el.screenGame.classList.contains('d-none')) return;
+      // Tab Kết quả đang bị ẩn thì không tính vị trí (kích thước = 0).
+      const pane = this.el.screenGame.closest('.tab-pane');
+      if (pane && !pane.classList.contains('active')) return;
+      const door = this.currentDoorId !== null ? this.getDoorElement(this.currentDoorId) : null;
+      const target = door ? this.getDoorStandPosition(door) : this.getHomePosition();
+      this.setDetectivePosition(target.left, target.top, false);
+    }
+
+    waitForTransition(element, maxMs) {
+      return new Promise((resolve) => {
+        let finished = false;
+        const done = () => {
+          if (finished) return;
+          finished = true;
+          element.removeEventListener('transitionend', done);
+          resolve();
+        };
+        element.addEventListener('transitionend', done);
+        setTimeout(done, maxMs);
+      });
+    }
+
+    /** Thám tử đi bộ tới trước cửa. */
+    async walkTo(id) {
+      const door = this.getDoorElement(id);
+      if (!door) return;
+      if (typeof door.scrollIntoView === 'function') {
+        door.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        await delay(400);
+      }
+      const detective = this.el.detective;
+      const target = this.getDoorStandPosition(door);
+      this.currentDoorId = String(id);
+      detective.classList.add('walking');
+      this.setDetectivePosition(target.left, target.top, true);
+      await this.waitForTransition(detective, 1000);
+      detective.classList.remove('walking');
+    }
+
+    /* ---------- Modal câu hỏi ---------- */
+
+    /** Hiển thị câu hỏi; trả về Promise<'A'|'B'|'C'|'D'> khi người chơi chọn. */
+    askQuestion(question) {
+      return new Promise((resolve) => {
+        const el = this.el;
+        el.modalTitle.textContent = `Cửa số ${question.id}`;
+        el.questionText.textContent = question.text;
+        el.feedbackBox.classList.add('d-none');
+        el.btnContinue.classList.add('d-none');
+        el.modal.querySelector('.modal-content').classList.remove('shake', 'pulse');
+
+        const fragment = this.doc.createDocumentFragment();
+        OPTION_KEYS.forEach((key) => {
+          const button = this.doc.createElement('button');
+          button.type = 'button';
+          button.className = 'answer-btn';
+          button.dataset.key = key;
+          const badge = this.doc.createElement('span');
+          badge.className = 'answer-key';
+          badge.textContent = key;
+          const text = this.doc.createElement('span');
+          text.className = 'answer-text';
+          text.textContent = question.options[key];
+          button.append(badge, text);
+          button.addEventListener('click', () => {
+            this.lockAnswers();
+            resolve(key);
+          });
+          fragment.appendChild(button);
+        });
+        el.answerList.replaceChildren(fragment);
+
+        this.shownPromise = new Promise((shown) => {
+          el.modal.addEventListener('shown.bs.modal', shown, { once: true });
+          setTimeout(shown, 1200); // phòng trường hợp sự kiện không phát
+        });
+        this.modal.show();
+      });
+    }
+
+    lockAnswers() {
+      this.el.answerList.querySelectorAll('.answer-btn').forEach((btn) => { btn.disabled = true; });
+    }
+
+    setOptionalText(element, text) {
+      element.textContent = text;
+      element.classList.toggle('d-none', !text);
+    }
+
+    /** Hiển thị đúng/sai + giải thích; trả về Promise khi người chơi nhấn "Tiếp tục". */
+    showFeedback(result) {
+      return new Promise((resolve) => {
+        const el = this.el;
+        const { question, choice, isCorrect } = result;
+
+        el.answerList.querySelectorAll('.answer-btn').forEach((btn) => {
+          const key = btn.dataset.key;
+          if (key === question.correct) btn.classList.add('is-correct');
+          else if (key === choice) btn.classList.add('is-wrong');
+          else btn.classList.add('is-dim');
+        });
+
+        el.feedbackBox.classList.remove('d-none', 'ok', 'bad');
+        el.feedbackBox.classList.add(isCorrect ? 'ok' : 'bad');
+        el.feedbackTitle.textContent = isCorrect
+          ? '✅ Chính xác! Cánh cửa đã được giải mã.'
+          : '❌ Chưa đúng! Em mất 1 mạng.';
+
+        if (isCorrect) {
+          this.setOptionalText(el.feedbackNote, '');
+          this.setOptionalText(el.feedbackAnswer, '');
+        } else {
+          this.setOptionalText(el.feedbackNote, question.notes[choice]);
+          this.setOptionalText(
+            el.feedbackAnswer,
+            `Đáp án đúng: ${question.correct}. ${question.options[question.correct]}`
+          );
+        }
+        this.setOptionalText(el.feedbackExplain, question.explanation ? `💡 ${question.explanation}` : '');
+
+        const content = el.modal.querySelector('.modal-content');
+        void content.offsetWidth;
+        content.classList.add(isCorrect ? 'pulse' : 'shake');
+
+        el.btnContinue.textContent = result.phase === 'playing'
+          ? 'Tiếp tục điều tra'
+          : 'Xem kết quả';
+        el.btnContinue.classList.remove('d-none');
+        el.btnContinue.addEventListener('click', () => resolve(), { once: true });
+      });
+    }
+
+    /** Đóng modal và chờ đóng xong. */
+    async hideModal() {
+      await this.shownPromise;
+      const hidden = new Promise((resolve) => {
+        this.el.modal.addEventListener('hidden.bs.modal', resolve, { once: true });
+      });
+      this.modal.hide();
+      await Promise.race([hidden, delay(900)]);
+    }
+
+    /* ---------- Kết thúc ---------- */
+
+    showEnd(type, stats) {
+      const el = this.el;
+      const isWin = type === 'won';
+      el.endOverlay.classList.remove('d-none', 'won', 'lost');
+      el.endOverlay.classList.add(isWin ? 'won' : 'lost');
+      el.endTitle.textContent = isWin ? '🏆 CHIẾN THẮNG!' : 'GAME OVER';
+      el.endSubtitle.textContent = isWin
+        ? 'Thám tử đã phá giải mọi cánh cửa bí ẩn!'
+        : 'KẾT THÚC TRÒ CHƠI';
+
+      const rows = [
+        ['Tổng số cửa', stats.total],
+        ['Trả lời đúng', stats.correct],
+        ['Trả lời sai', stats.wrong],
+        ['Cửa chưa mở', stats.unanswered],
+        ['Mạng còn lại', `${stats.lives}/${stats.maxLives}`],
+        ['Tỉ lệ đúng (trên số câu đã trả lời)', `${stats.accuracy}%`]
+      ];
+      const fragment = this.doc.createDocumentFragment();
+      rows.forEach(([label, value]) => {
+        const dt = this.doc.createElement('dt');
+        dt.textContent = label;
+        const dd = this.doc.createElement('dd');
+        dd.textContent = String(value);
+        fragment.append(dt, dd);
+      });
+      el.endStats.replaceChildren(fragment);
+
+      el.confetti.replaceChildren();
+      if (isWin) this.spawnConfetti();
+      el.btnReplay.focus();
+    }
+
+    hideEnd() {
+      this.el.endOverlay.classList.add('d-none');
+      this.el.confetti.replaceChildren();
+    }
+
+    spawnConfetti() {
+      const fragment = this.doc.createDocumentFragment();
+      for (let i = 0; i < 45; i += 1) {
+        const piece = this.doc.createElement('span');
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+        piece.style.animationDuration = `${2.5 + Math.random() * 2.5}s`;
+        piece.style.animationDelay = `${Math.random() * 2}s`;
+        fragment.appendChild(piece);
+      }
+      this.el.confetti.appendChild(fragment);
+    }
+  }
+
+  DG.UIManager = UIManager;
+})(window);
+</script><script>/**
+ * music-themes.js
+ * 11 bản nhạc nền, mỗi bản tương ứng với một mẫu cánh cửa (cùng id với js/door-styles.js).
+ * Nhạc được "chơi" trực tiếp bằng Web Audio (xem js/music-player.js), không dùng file âm thanh,
+ * nên file HTML xuất cho học sinh vẫn là MỘT file độc lập.
+ *
+ * Cách ghi một bản nhạc (mỗi bản lặp lại sau 8 ô nhịp):
+ *  - bpm: nhịp độ (số phách / phút); beatsPerBar: số phách mỗi ô nhịp; grid: số bước chia mỗi phách
+ *    (2 = móc đơn, 4 = móc kép). Một ô nhịp có beatsPerBar * grid bước.
+ *  - chords: 8 hợp âm (mỗi ô nhịp một hợp âm), ví dụ 'Dm', 'Bb', 'A7', 'Cmaj7', 'Bdim'.
+ *  - tracks: các bè. Mỗi bè có bars (danh sách mẫu cho từng ô nhịp, lặp vòng nếu ít hơn 8).
+ *    Mỗi mẫu là chuỗi ký hiệu cách nhau bằng dấu cách; "ký hiệu:n" chiếm n bước (mặc định 1 bước).
+ *    Tổng số bước của một mẫu phải đúng bằng số bước của ô nhịp.
+ *      kind 'bass' : r = nốt gốc, 5 = quãng 5, o = nốt gốc cao hơn một quãng tám, . = nghỉ
+ *      kind 'pad'  : c = cả hợp âm (ngân dài), . = nghỉ
+ *      kind 'arp'  : 0..3 = nốt thứ n của hợp âm (^ = cao hơn một quãng tám), . = nghỉ
+ *      kind 'lead' : tên nốt như C#5, Bb4; . = nghỉ
+ *      kind 'drum' : x = đánh mạnh, o = đánh nhẹ, . = nghỉ (drum: kick, snare, hat, tom, click, rumble, wave)
+ */
+(function (global) {
+  'use strict';
+
+  const DG = (global.DetectiveGame = global.DetectiveGame || {});
+
+  const DEFAULT_ID = 'go';
+
+  const themes = [
+    {
+      id: 'go', name: 'Thám tử cổ điển (jazz u tối)',
+      bpm: 96, beatsPerBar: 4, grid: 2, swing: 0.62,
+      chords: ['Dm', 'Dm', 'Gm', 'Dm', 'Bb', 'A7', 'Dm', 'A7'],
+      tracks: [
+        { kind: 'bass', voice: 'bass', vol: 0.30, legato: 0.85, bars: ['r . 5 . o . 5 .'] },
+        { kind: 'pad', voice: 'pad', vol: 0.09, bars: ['c:8'] },
+        { kind: 'lead', voice: 'brass', vol: 0.15, bars: [
+          'D5:2 F5:1 E5:1 D5:2 A4:2', 'A4:4 .:2 C5:2', 'Bb4:2 D5:2 C5:1 Bb4:1 G4:2', 'A4:3 F4:1 G4:2 A4:2',
+          'D5:2 F5:2 D5:2 Bb4:2', 'C#5:2 E5:2 A4:2 G4:2', 'F5:3 E5:1 D5:2 A4:2', 'E5:2 C#5:2 A4:4'
+        ] },
+        { kind: 'drum', drum: 'kick', vol: 0.20, bars: ['x . . . . . . .'] },
+        { kind: 'drum', drum: 'snare', vol: 0.10, bars: ['. . o . . . o .'] },
+        { kind: 'drum', drum: 'hat', vol: 0.05, bars: ['o . o . o . o .'] }
+      ]
+    },
+    {
+      id: 'ham', name: 'Hầm sắt (căng thẳng, máy móc)',
+      bpm: 104, beatsPerBar: 4, grid: 2, swing: 0.5,
+      chords: ['Em', 'Em', 'F', 'F', 'Em', 'Em', 'Bdim', 'F'],
+      tracks: [
+        { kind: 'bass', voice: 'bass', vol: 0.32, legato: 0.7, bars: ['r . r r . r r .'] },
+        { kind: 'pad', voice: 'pad', vol: 0.08, bars: ['c:8'] },
+        { kind: 'lead', voice: 'bell', vol: 0.12, bars: ['B4:2 .:2 F5:2 .:2', '.:4 E5:2 B4:2'] },
+        { kind: 'drum', drum: 'kick', vol: 0.28, bars: ['x . . . x . . .'] },
+        { kind: 'drum', drum: 'snare', vol: 0.14, bars: ['. . x . . . x .'] },
+        { kind: 'drum', drum: 'click', vol: 0.06, bars: ['x . x . x . x .'] }
+      ]
+    },
+    {
+      id: 'ma-am', name: 'Ma ám (hộp nhạc rùng rợn)',
+      bpm: 72, beatsPerBar: 4, grid: 2, swing: 0.5,
+      chords: ['Am', 'Am', 'Dm', 'Am', 'F', 'E7', 'Am', 'E7'],
+      tracks: [
+        { kind: 'bass', voice: 'sub', vol: 0.24, legato: 1, bars: ['r:4 5:4'] },
+        { kind: 'pad', voice: 'pad', vol: 0.08, bars: ['c:8'] },
+        { kind: 'lead', voice: 'bell', vol: 0.14, bars: [
+          'E5 A5 C6 B5 A5:2 E5:2', 'C6 B5 A5 G#5 A5:4', 'F5 A5 D6 C6 A5:2 F5:2', 'E5 A5 C6 B5 A5:4',
+          'F5 A5 C6 A5 F5:2 C5:2', 'E5 G#5 B5 D6 B5:2 G#5:2', 'C6:2 B5 A5 E5:4', 'G#5:2 B5:2 E6:4'
+        ] }
+      ]
+    },
+    {
+      id: 'dien-tu', name: 'Điện tử (synthwave)',
+      bpm: 112, beatsPerBar: 4, grid: 4, swing: 0.5,
+      chords: ['Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'E'],
+      tracks: [
+        { kind: 'bass', voice: 'bass', vol: 0.30, legato: 0.8, bars: ['r . r . r . o . r . r . r . 5 .'] },
+        { kind: 'arp', voice: 'saw', vol: 0.08, legato: 0.6, bars: ['0 1 2 ^0 ^1 ^0 2 1 0 1 2 ^0 ^1 ^0 2 1'] },
+        { kind: 'pad', voice: 'pad', vol: 0.07, bars: ['c:16'] },
+        { kind: 'lead', voice: 'square', vol: 0.09, bars: [
+          'E5:4 A5:4 C6:4 B5:2 A5:2', 'A5:4 F5:4 C6:4 A5:4', 'G5:4 C6:4 E6:4 D6:4', 'D6:4 B5:4 G5:4 .:4',
+          'E5:4 A5:4 C6:4 E6:4', 'F6:4 E6:4 C6:4 A5:4', 'G5:2 C6:2 E6:4 G6:4 E6:4', 'B5:4 G#5:4 E5:4 B4:4'
+        ] },
+        { kind: 'drum', drum: 'kick', vol: 0.30, bars: ['x . . . x . . . x . . . x . . .'] },
+        { kind: 'drum', drum: 'snare', vol: 0.18, bars: ['. . . . x . . . . . . . x . . .'] },
+        { kind: 'drum', drum: 'hat', vol: 0.07, bars: ['. . x . . . x . . . x . . . x .'] }
+      ]
+    },
+    {
+      id: 'lau-dai', name: 'Lâu đài (trung cổ)',
+      bpm: 84, beatsPerBar: 4, grid: 2, swing: 0.5,
+      chords: ['Dm', 'C', 'Dm', 'C', 'G', 'C', 'Dm', 'Dm'],
+      tracks: [
+        { kind: 'bass', voice: 'bass', vol: 0.24, legato: 1, bars: ['r:4 5:4'] },
+        { kind: 'pad', voice: 'pad', vol: 0.05, bars: ['c:8'] },
+        { kind: 'lead', voice: 'pluck', vol: 0.20, bars: [
+          'D5:2 E5 F5 A5:2 G5 F5', 'E5:2 G5:2 E5:2 C5:2', 'D5:2 F5:2 A5:2 F5:2', 'E5:2 D5:2 C5:2 E5:2',
+          'B4:2 D5:2 G5:2 D5:2', 'C5:2 E5:2 G5:2 E5:2', 'F5:2 E5 D5 E5:2 F5:2', 'D5:6 .:2'
+        ] },
+        { kind: 'drum', drum: 'tom', vol: 0.22, bars: ['x . . . o . . .'] },
+        { kind: 'drum', drum: 'hat', vol: 0.05, bars: ['. . o . . . o .'] }
+      ]
+    },
+    {
+      id: 'vu-tru', name: 'Vũ trụ (ngân vang trôi nổi)',
+      bpm: 72, beatsPerBar: 4, grid: 2, swing: 0.5,
+      chords: ['Cmaj7', 'D', 'Cmaj7', 'Em7', 'Fmaj7', 'D', 'Em7', 'Cmaj7'],
+      tracks: [
+        { kind: 'pad', voice: 'pad', vol: 0.12, bars: ['c:8'] },
+        { kind: 'bass', voice: 'sub', vol: 0.20, legato: 1, bars: ['r:8'] },
+        { kind: 'arp', voice: 'bell', vol: 0.07, bars: ['. . 2 . . ^1 . .'] },
+        { kind: 'lead', voice: 'flute', vol: 0.10, bars: [
+          'E5:4 B5:4', 'F#5:4 A5:4', 'G5:4 E5:4', 'D5:4 B4:4', 'A5:4 C6:4', 'A5:4 F#5:4', 'G5:4 B5:4', 'E5:8'
+        ] }
+      ]
+    },
+    {
+      id: 'bien-kho', name: 'Biển khơi (điệu valse thuỷ thủ)',
+      bpm: 108, beatsPerBar: 3, grid: 2, swing: 0.5,
+      chords: ['G', 'C', 'G', 'D', 'G', 'C', 'D', 'G'],
+      tracks: [
+        { kind: 'bass', voice: 'bass', vol: 0.28, legato: 0.8, bars: ['r:2 5:2 5:2'] },
+        { kind: 'arp', voice: 'pluck', vol: 0.09, bars: ['. . 1 2 1 2'] },
+        { kind: 'lead', voice: 'flute', vol: 0.16, bars: [
+          'B4:2 D5:2 G5:2', 'E5:2 G5:2 E5:2', 'D5:2 B4:2 G4:2', 'F#4:2 A4:2 D5:2',
+          'G5:3 D5:3', 'E5:2 G5:2 C6:2', 'A5:2 F#5:2 D5:2', 'G5:6'
+        ] },
+        { kind: 'drum', drum: 'wave', vol: 0.05, bars: ['x:6', '.:6'] },
+        { kind: 'drum', drum: 'tom', vol: 0.12, bars: ['x . . . . .'] }
+      ]
+    },
+    {
+      id: 'nui-lua', name: 'Núi lửa (trống bộ lạc, đe doạ)',
+      bpm: 100, beatsPerBar: 4, grid: 2, swing: 0.5,
+      chords: ['Dm', 'Dm', 'Eb', 'Dm', 'Dm', 'Gm', 'Eb', 'A'],
+      tracks: [
+        { kind: 'bass', voice: 'bass', vol: 0.34, legato: 0.8, bars: ['r . r . r . o .'] },
+        { kind: 'pad', voice: 'pad', vol: 0.06, bars: ['c:8'] },
+        { kind: 'drum', drum: 'rumble', vol: 0.12, bars: ['x:8', '.:8'] },
+        { kind: 'drum', drum: 'tom', vol: 0.26, bars: ['x . . x . . x .', 'x . . x . x . x'] },
+        { kind: 'drum', drum: 'kick', vol: 0.28, bars: ['x . . . x . . .'] },
+        { kind: 'lead', voice: 'brass', vol: 0.15, bars: [
+          'D4:2 .:2 F4 E4 D4:2', 'A4:2 .:2 G4:2 F4:2', 'Eb4:2 .:2 G4 F4 Eb4:2', 'D4:2 F4:2 A4:2 D5:2',
+          'D4:2 .:2 F4 E4 D4:2', 'Bb4:2 .:2 A4:2 G4:2', 'Eb4:2 G4:2 Bb4:2 Eb5:2', 'C#5:2 A4:2 E4:4'
+        ] }
+      ]
+    },
+    {
+      id: 'ma-quai', name: 'Ma quái (tim đập, chuông lạnh gáy)',
+      bpm: 78, beatsPerBar: 4, grid: 2, swing: 0.5,
+      chords: ['Em', 'Cm', 'Em', 'Cm', 'Am', 'Em', 'C', 'B'],
+      tracks: [
+        { kind: 'drum', drum: 'kick', vol: 0.24, bars: ['x . o . . . . .'] },
+        { kind: 'bass', voice: 'sub', vol: 0.20, legato: 1, bars: ['r:8'] },
+        { kind: 'pad', voice: 'pad', vol: 0.07, bars: ['c:8'] },
+        { kind: 'lead', voice: 'bell', vol: 0.13, bars: [
+          'B5:2 A#5:2 A5:2 G#5:2', 'G5:2 F#5:2 F5:2 E5:2', 'B5:2 A#5:2 A5:2 G#5:2', 'G5:4 .:4',
+          'E5:2 D#5:2 D5:2 C#5:2', 'B4:4 G4:4', 'C5:2 B4:2 A#4:2 A4:2', 'B4:6 .:2'
+        ] },
+        { kind: 'drum', drum: 'wave', vol: 0.04, bars: ['x:8', '.:8'] }
+      ]
+    },
+    {
+      id: 'sam-set', name: 'Sấm sét (bão tố kịch tính)',
+      bpm: 120, beatsPerBar: 4, grid: 2, swing: 0.5,
+      chords: ['Em', 'Em', 'C', 'D', 'Em', 'Em', 'C', 'B'],
+      tracks: [
+        { kind: 'arp', voice: 'string', vol: 0.10, legato: 0.7, bars: ['0 2 1 2 0 2 1 2'] },
+        { kind: 'bass', voice: 'bass', vol: 0.28, legato: 0.6, bars: ['r r r r r r r r'] },
+        { kind: 'pad', voice: 'pad', vol: 0.07, bars: ['c:8'] },
+        { kind: 'drum', drum: 'kick', vol: 0.30, bars: ['x . . . x . . .'] },
+        { kind: 'drum', drum: 'snare', vol: 0.20, bars: ['. . x . . . x .'] },
+        { kind: 'drum', drum: 'tom', vol: 0.22, bars: [
+          '.:8', '.:8', '.:8', '. . . . x x x x', '.:8', '.:8', '.:8', '. . . . x x x x'
+        ] },
+        { kind: 'drum', drum: 'rumble', vol: 0.15, bars: ['.:8', '.:8', 'x:8', '.:8', '.:8', '.:8', 'x:8', '.:8'] },
+        { kind: 'lead', voice: 'brass', vol: 0.13, bars: [
+          'E5:2 G5:2 B5:4', 'A5:2 G5:2 E5:4', 'G5:2 E5:2 C5:4', 'F#5:2 A5:2 D6:4',
+          'E5:2 G5:2 B5:4', 'C6:2 B5:2 G5:4', 'E5:2 G5:2 C6:4', 'D#5:2 F#5:2 B5:4'
+        ] }
+      ]
+    },
+    {
+      id: 'rung-sau', name: 'Rừng sâu (sáo trúc và marimba)',
+      bpm: 88, beatsPerBar: 4, grid: 2, swing: 0.5,
+      chords: ['Am', 'G', 'Am', 'Em', 'F', 'G', 'Am', 'Am'],
+      tracks: [
+        { kind: 'bass', voice: 'bass', vol: 0.24, legato: 1, bars: ['r:4 5:4'] },
+        { kind: 'arp', voice: 'pluck', vol: 0.08, legato: 0.5, bars: ['^0 ^1 ^2 ^1 ^0 ^1 ^2 ^1'] },
+        { kind: 'pad', voice: 'pad', vol: 0.06, bars: ['c:8'] },
+        { kind: 'lead', voice: 'flute', vol: 0.14, bars: [
+          'E5:2 G5:2 A5:2 G5:2', 'D5:2 E5:2 G5:2 E5:2', 'C5:2 D5:2 E5:4', 'G5:2 E5:2 D5:4',
+          'A5:2 G5:2 E5:2 C5:2', 'D5:2 G5:2 E5:2 D5:2', 'E5:4 C5:2 D5:2', 'A4:6 .:2'
+        ] },
+        { kind: 'drum', drum: 'click', vol: 0.04, bars: ['. o . . . o . .'] },
+        { kind: 'drum', drum: 'wave', vol: 0.04, bars: ['x:8', '.:8'] }
+      ]
+    }
+  ];
+
+  /* ---------- Biên dịch: chuyển ký hiệu thành danh sách nốt theo từng bước ---------- */
+
+  const PITCH_CLASS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const CHORD_QUALITY = {
+    '': [0, 4, 7], m: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8], sus2: [0, 2, 7], 5: [0, 7],
+    7: [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10]
+  };
+  const DRUMS = ['kick', 'snare', 'hat', 'tom', 'click', 'rumble', 'wave'];
+  const KINDS = ['bass', 'pad', 'arp', 'lead', 'drum'];
+
+  function noteToMidi(name) {
+    const match = /^([A-G])([#b]?)(\d)$/.exec(name);
+    if (!match) throw new Error(`Tên nốt không hợp lệ: "${name}"`);
+    const accidental = match[2] === '#' ? 1 : match[2] === 'b' ? -1 : 0;
+    return 12 * (Number(match[3]) + 1) + PITCH_CLASS[match[1]] + accidental;
+  }
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  /** 'Dm' -> { rootPc: 2, intervals: [0, 3, 7] } */
+  function parseChord(name) {
+    const match = /^([A-G])([#b]?)(.*)$/.exec(name);
+    if (!match || !Object.prototype.hasOwnProperty.call(CHORD_QUALITY, match[3])) {
+      throw new Error(`Hợp âm không hợp lệ: "${name}"`);
+    }
+    const accidental = match[2] === '#' ? 1 : match[2] === 'b' ? -1 : 0;
+    return { rootPc: (PITCH_CLASS[match[1]] + accidental + 12) % 12, intervals: CHORD_QUALITY[match[3]] };
+  }
+
+  function parseToken(token) {
+    const [symbol, length] = token.split(':');
+    const steps = length === undefined ? 1 : Number(length);
+    if (!Number.isInteger(steps) || steps < 1) throw new Error(`Độ dài không hợp lệ: "${token}"`);
+    return { symbol, steps };
+  }
+
+  /** Chuyển một ký hiệu thành danh sách cao độ (midi) theo loại bè và hợp âm hiện tại. */
+  function symbolToMidis(kind, symbol, chord) {
+    const base = (octaveMidi) => chord.rootPc + octaveMidi; // octaveMidi: 36 = quãng 2, 48 = quãng 3, 60 = quãng 4
+    if (kind === 'bass') {
+      if (symbol === 'r') return [base(36)];
+      if (symbol === '5') return [base(36) + 7];
+      if (symbol === 'o') return [base(36) + 12];
+    } else if (kind === 'pad') {
+      if (symbol === 'c') return chord.intervals.map((i) => base(48) + i);
+    } else if (kind === 'arp') {
+      const match = /^(\^?)(\d)$/.exec(symbol);
+      if (match) {
+        const index = Number(match[2]);
+        const tones = chord.intervals;
+        const wrapped = tones[index % tones.length] + 12 * Math.floor(index / tones.length);
+        return [base(60) + wrapped + (match[1] ? 12 : 0)];
+      }
+    } else if (kind === 'lead') {
+      return [noteToMidi(symbol)];
+    }
+    throw new Error(`Ký hiệu "${symbol}" không hợp lệ cho bè "${kind}"`);
+  }
+
+  /**
+   * Biên dịch một bản nhạc. Ném lỗi nếu ghi sai (tên nốt, hợp âm, hoặc tổng số bước một ô nhịp).
+   * @returns {{id, name, bpm, spb, bars, totalSteps, stepDur, swing, tracks: Array}}
+   */
+  function compile(theme) {
+    const spb = theme.beatsPerBar * theme.grid;
+    const bars = theme.chords.length;
+    const totalSteps = bars * spb;
+    const chords = theme.chords.map(parseChord);
+
+    const tracks = theme.tracks.map((track, trackIndex) => {
+      const where = `${theme.id}/bè ${trackIndex + 1} (${track.kind})`;
+      if (!KINDS.includes(track.kind)) throw new Error(`${where}: loại bè không hợp lệ`);
+      if (track.kind === 'drum' && !DRUMS.includes(track.drum)) throw new Error(`${where}: trống "${track.drum}" không hợp lệ`);
+      if (bars % track.bars.length !== 0) throw new Error(`${where}: số mẫu (${track.bars.length}) phải chia hết số ô nhịp (${bars})`);
+
+      const events = new Array(totalSteps).fill(null);
+      for (let bar = 0; bar < bars; bar += 1) {
+        const pattern = track.bars[bar % track.bars.length];
+        let position = 0;
+        pattern.trim().split(/\s+/).forEach((token) => {
+          const { symbol, steps } = parseToken(token);
+          if (symbol !== '.') {
+            let vol = track.vol;
+            let midis = [];
+            if (track.kind === 'drum') {
+              if (symbol !== 'x' && symbol !== 'o') throw new Error(`${where}: ký hiệu trống "${symbol}" không hợp lệ`);
+              if (symbol === 'o') vol *= 0.5;
+            } else {
+              midis = symbolToMidis(track.kind, symbol, chords[bar]);
+            }
+            events[bar * spb + position] = { freqs: midis.map(midiToFreq), steps, vol };
+          }
+          position += steps;
+        });
+        if (position !== spb) {
+          throw new Error(`${where}, ô nhịp ${bar + 1}: tổng ${position} bước, cần ${spb} ("${pattern}")`);
+        }
+      }
+      return { kind: track.kind, voice: track.voice, drum: track.drum, vol: track.vol, legato: track.legato, events };
+    });
+
+    return {
+      id: theme.id, name: theme.name, bpm: theme.bpm, spb, bars, totalSteps,
+      stepDur: 60 / theme.bpm / theme.grid, swing: theme.swing || 0.5, tracks
+    };
+  }
+
+  const byId = new Map(themes.map((theme) => [theme.id, theme]));
+  const cache = new Map();
+
+  /** Lấy bản nhạc đã biên dịch theo id mẫu cửa; id lạ thì dùng bản mặc định. */
+  function compiled(id) {
+    const theme = byId.get(id) || byId.get(DEFAULT_ID);
+    if (!cache.has(theme.id)) cache.set(theme.id, compile(theme));
+    return cache.get(theme.id);
+  }
+
+  DG.MusicThemes = { DEFAULT_ID, list: themes, compile, compiled, getById: (id) => byId.get(id) || byId.get(DEFAULT_ID), noteToMidi, midiToFreq, parseChord };
+})(window);
+</script><script>/**
+ * music-player.js
+ * Phát nhạc nền (lặp vô hạn) từ các bản nhạc trong js/music-themes.js, bằng Web Audio.
+ *
+ * - Lập lịch "nhìn trước" (lookahead): cứ 100 ms lên lịch các nốt sẽ phát trong 0,35 giây tới,
+ *   nên nhạc đều nhịp kể cả khi trình duyệt bận.
+ * - Nhạc chỉ bắt đầu sau lần nhấn/chạm đầu tiên (quy định của trình duyệt); nếu được yêu cầu
+ *   phát sớm hơn thì chờ đến lúc đó.
+ * - Dùng chung AudioContext và đầu ra (master) của AudioManager.
+ */
+(function (global) {
+  'use strict';
+
+  const DG = (global.DetectiveGame = global.DetectiveGame || {});
+
+  const MUSIC_VOLUME = 0.32;   // nhỏ hơn hiệu ứng âm thanh để không át tiếng mở cửa, đúng/sai
+  const LOOKAHEAD = 0.35;      // giây
+  const TICK_MS = 100;
+  const MAX_STEPS_PER_TICK = 400;
+
+  /** Các "nhạc cụ": loại sóng, bộ lọc, đường bao âm lượng... */
+  const VOICES = {
+    bass:   { type: 'sawtooth', filter: 420, attack: 0.01, release: 0.08, legato: 0.85 },
+    sub:    { type: 'sine', attack: 0.02, release: 0.1, legato: 1 },
+    pluck:  { type: 'triangle', filter: 3000, attack: 0.004, decay: true, legato: 0.9 },
+    bell:   { type: 'sine', partial: 2.76, partialGain: 0.35, attack: 0.003, decay: true, long: true, legato: 1 },
+    pad:    { type: 'sawtooth', detune: 7, filter: 900, attack: 0.4, release: 0.5, legato: 1 },
+    saw:    { type: 'sawtooth', filter: 2200, attack: 0.005, release: 0.05, legato: 0.8 },
+    square: { type: 'square', filter: 2400, attack: 0.005, release: 0.05, legato: 0.8 },
+    flute:  { type: 'sine', vibrato: 5, attack: 0.06, release: 0.12, legato: 0.92 },
+    brass:  { type: 'sawtooth', filter: 1500, attack: 0.05, release: 0.12, vibrato: 5.5, legato: 0.9 },
+    string: { type: 'sawtooth', filter: 1400, attack: 0.03, release: 0.08, legato: 0.8 }
+  };
+
+  class MusicPlayer {
+    /** @param {{ensureContext: Function, resumeContext?: Function, master?: object, context?: object, unlocked?: boolean}} audio */
+    constructor(audio) {
+      this.audio = audio;
+      this.enabled = true;   // công tắc "Bật nhạc nền"
+      this.force = false;    // true: đang nghe thử, phát cả khi công tắc đang tắt
+      this.wanted = false;   // có yêu cầu phát nhạc hay không
+      this.themeId = null;
+      this.session = null;
+      this.noiseBuffers = new WeakMap();
+    }
+
+    isPlaying() {
+      return Boolean(this.session);
+    }
+
+    setEnabled(enabled) {
+      this.enabled = Boolean(enabled);
+      if (!this.enabled) {
+        this.wanted = false;
+        this.force = false;
+        this.stopSession(0.3);
+      } else {
+        this.begin();
+      }
+    }
+
+    /** Yêu cầu phát nhạc của một mẫu cửa (thay bản đang phát nếu có). force: nghe thử. */
+    start(themeId, force = false) {
+      this.themeId = themeId;
+      this.force = Boolean(force);
+      this.wanted = true;
+      this.stopSession(0.15);
+      this.begin();
+    }
+
+    stop(fade = 0.5) {
+      this.wanted = false;
+      this.force = false;
+      this.stopSession(fade);
+    }
+
+    /** Bắt đầu phát nếu đủ điều kiện (đã có tương tác, AudioContext đang chạy, đang được bật). */
+    begin() {
+      if (this.session || !this.wanted || !(this.enabled || this.force)) return;
+      if (!this.audio.unlocked) return;
+      const ctx = this.audio.ensureContext();
+      if (!ctx) return;
+      if (ctx.state !== 'running') {
+        const resumed = this.audio.resumeContext ? this.audio.resumeContext(ctx) : Promise.resolve();
+        resumed.then(() => { if (ctx.state === 'running') this.begin(); });
+        return;
+      }
+
+      const compiled = DG.MusicThemes.compiled(this.themeId);
+      const now = ctx.currentTime;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(MUSIC_VOLUME, now + 0.5);
+      gain.connect(this.audio.master);
+
+      this.session = { compiled, gain, t0: now + 0.1, step: 0, timer: null };
+      this.session.timer = global.setInterval(() => this.tick(), TICK_MS);
+      this.tick();
+    }
+
+    stopSession(fade) {
+      const session = this.session;
+      if (!session) return;
+      this.session = null;
+      global.clearInterval(session.timer);
+      const ctx = this.audio.context;
+      try {
+        const now = ctx.currentTime;
+        const param = session.gain.gain;
+        if (typeof param.cancelScheduledValues === 'function') param.cancelScheduledValues(now);
+        param.setValueAtTime(typeof param.value === 'number' && param.value > 0 ? param.value : MUSIC_VOLUME, now);
+        param.linearRampToValueAtTime(0.0001, now + fade);
+      } catch (error) {
+        // bỏ qua: nhạc sẽ tự tắt khi các nốt đã lên lịch kết thúc
+      }
+      global.setTimeout(() => {
+        if (typeof session.gain.disconnect === 'function') session.gain.disconnect();
+      }, (fade + 0.3) * 1000);
+    }
+
+    /** Tạm dừng/tiếp tục (khi đổi sang tab khác của trình duyệt). */
+    setPaused(paused) {
+      const ctx = this.audio.context;
+      if (!ctx) return;
+      try {
+        if (paused && this.session && typeof ctx.suspend === 'function') {
+          Promise.resolve(ctx.suspend()).catch(() => {});
+        } else if (!paused && ctx.state === 'suspended' && this.audio.unlocked) {
+          Promise.resolve(ctx.resume()).catch(() => {});
+        }
+      } catch (error) {
+        // bỏ qua
+      }
+    }
+
+    /* ---------- Lập lịch ---------- */
+
+    timeOfStep(t0, compiled, step) {
+      const swingOffset = compiled.swing > 0.5 && step % 2 === 1 ? (compiled.swing - 0.5) * 2 * compiled.stepDur : 0;
+      return t0 + step * compiled.stepDur + swingOffset;
+    }
+
+    /** Lên lịch các bước sắp tới. Gọi định kỳ; có thể gọi trực tiếp khi kiểm thử. */
+    tick() {
+      const session = this.session;
+      if (!session) return;
+      const ctx = this.audio.context;
+      const now = ctx.currentTime;
+      const { compiled } = session;
+      for (let guard = 0; guard < MAX_STEPS_PER_TICK; guard += 1) {
+        const time = this.timeOfStep(session.t0, compiled, session.step);
+        if (time >= now + LOOKAHEAD) break;
+        // Nếu bị trễ (ví dụ tab bị làm chậm) thì bỏ qua các bước đã qua, không phát dồn một lúc.
+        if (time >= now - 0.05) {
+          try {
+            this.scheduleStep(ctx, session.gain, compiled, session.step % compiled.totalSteps, Math.max(time, now));
+          } catch (error) {
+            // Không tạo được nút âm thanh: dừng nhạc êm thay vì báo lỗi lặp lại mỗi 100 ms.
+            this.wanted = false;
+            this.stopSession(0.1);
+            return;
+          }
+        }
+        session.step += 1;
+      }
+    }
+
+    scheduleStep(ctx, dest, compiled, index, time) {
+      compiled.tracks.forEach((track) => {
+        const event = track.events[index];
+        if (!event) return;
+        const duration = event.steps * compiled.stepDur;
+        if (track.kind === 'drum') {
+          this.playDrum(ctx, dest, track.drum, time, event.vol, duration);
+        } else {
+          const legato = track.legato !== undefined ? track.legato : VOICES[track.voice].legato;
+          event.freqs.forEach((freq) => this.playNote(ctx, dest, track.voice, freq, time, duration * legato, event.vol));
+        }
+      });
+    }
+
+    /** Dựng sẵn toàn bộ `loops` vòng của một bản nhạc vào một AudioContext (dùng để xuất file nghe thử/kiểm tra). */
+    renderTo(ctx, dest, themeId, loops = 1) {
+      const compiled = DG.MusicThemes.compiled(themeId);
+      const t0 = 0.05;
+      for (let step = 0; step < compiled.totalSteps * loops; step += 1) {
+        this.scheduleStep(ctx, dest, compiled, step % compiled.totalSteps, this.timeOfStep(t0, compiled, step));
+      }
+      return t0 + compiled.totalSteps * loops * compiled.stepDur;
+    }
+
+    /* ---------- Nốt nhạc ---------- */
+
+    playNote(ctx, dest, voiceName, freq, t, duration, volume) {
+      const voice = VOICES[voiceName];
+      const length = Math.max(duration, 0.06);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(volume, t + voice.attack);
+
+      let stopAt;
+      if (voice.decay) {
+        const decay = voice.long ? 1.2 : Math.min(0.55, length * 1.3 + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + voice.attack + decay);
+        stopAt = t + voice.attack + decay + 0.05;
+      } else {
+        const holdUntil = Math.max(t + voice.attack + 0.001, t + length - voice.release);
+        gain.gain.setValueAtTime(volume, holdUntil);
+        gain.gain.exponentialRampToValueAtTime(0.0001, holdUntil + voice.release);
+        stopAt = holdUntil + voice.release + 0.05;
+      }
+
+      let output = gain;
+      if (voice.filter) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = voice.filter;
+        filter.connect(gain);
+        output = filter;
+      }
+      gain.connect(dest);
+
+      const detunes = voice.detune ? [-voice.detune, voice.detune] : [0];
+      detunes.forEach((cents) => {
+        const osc = ctx.createOscillator();
+        osc.type = voice.type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (cents && osc.detune) osc.detune.value = cents;
+        osc.connect(output);
+        if (voice.vibrato) this.addVibrato(ctx, osc, freq, voice.vibrato, t, stopAt);
+        osc.start(t);
+        osc.stop(stopAt);
+      });
+
+      if (voice.partial) {
+        const partial = ctx.createOscillator();
+        partial.type = 'sine';
+        partial.frequency.setValueAtTime(freq * voice.partial, t);
+        const partialGain = ctx.createGain();
+        partialGain.gain.value = voice.partialGain;
+        partial.connect(partialGain);
+        partialGain.connect(output);
+        partial.start(t);
+        partial.stop(stopAt);
+      }
+    }
+
+    addVibrato(ctx, osc, freq, rate, start, stop) {
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = rate;
+      const depth = ctx.createGain();
+      depth.gain.value = freq * 0.008;
+      lfo.connect(depth);
+      depth.connect(osc.frequency);
+      lfo.start(start);
+      lfo.stop(stop);
+    }
+
+    /* ---------- Trống và tiếng nền ---------- */
+
+    noiseBuffer(ctx) {
+      if (!this.noiseBuffers.has(ctx)) {
+        const rate = ctx.sampleRate || 44100;
+        const buffer = ctx.createBuffer(1, rate, rate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+        this.noiseBuffers.set(ctx, buffer);
+      }
+      return this.noiseBuffers.get(ctx);
+    }
+
+    /** Tiếng ồn có lọc và đường bao: dùng cho trống snare, hi-hat, tiếng sóng, tiếng sấm. */
+    noise(ctx, dest, { t, duration, volume, filterType, filterFreq, attack = 0.002, release }) {
+      const source = ctx.createBufferSource();
+      source.buffer = this.noiseBuffer(ctx);
+      source.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = filterType;
+      filter.frequency.value = filterFreq;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(volume, t + attack);
+      const tail = release !== undefined ? release : Math.max(0.02, duration - attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + attack + tail);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(dest);
+      source.start(t);
+      source.stop(t + attack + tail + 0.05);
+    }
+
+    /** Âm sin rơi tần số (trống kick, tom). */
+    thump(ctx, dest, { t, from, to, duration, volume }) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(from, t);
+      osc.frequency.exponentialRampToValueAtTime(to, t + duration * 0.6);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(volume, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start(t);
+      osc.stop(t + duration + 0.05);
+    }
+
+    playDrum(ctx, dest, kind, t, volume, duration) {
+      switch (kind) {
+        case 'kick':
+          this.thump(ctx, dest, { t, from: 150, to: 42, duration: 0.24, volume: volume * 1.6 });
+          break;
+        case 'tom':
+          this.thump(ctx, dest, { t, from: 125, to: 68, duration: 0.3, volume: volume * 1.4 });
+          break;
+        case 'snare':
+          this.noise(ctx, dest, { t, duration: 0.14, volume, filterType: 'bandpass', filterFreq: 1800 });
+          this.thump(ctx, dest, { t, from: 210, to: 150, duration: 0.1, volume: volume * 0.6 });
+          break;
+        case 'hat':
+          this.noise(ctx, dest, { t, duration: 0.05, volume, filterType: 'highpass', filterFreq: 7000 });
+          break;
+        case 'click':
+          this.noise(ctx, dest, { t, duration: 0.025, volume, filterType: 'highpass', filterFreq: 4500 });
+          break;
+        case 'rumble':
+          this.noise(ctx, dest, { t, duration, volume: volume * 2.2, filterType: 'lowpass', filterFreq: 140, attack: duration * 0.45, release: duration * 0.55 });
+          break;
+        case 'wave':
+          this.noise(ctx, dest, { t, duration, volume: volume * 1.6, filterType: 'bandpass', filterFreq: 520, attack: duration * 0.4, release: duration * 0.6 });
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  DG.MusicPlayer = MusicPlayer;
+  DG.MusicPlayer.MUSIC_VOLUME = MUSIC_VOLUME;
+})(window);
+</script><script>/**
+ * audio-manager.js
+ * Âm thanh của trò chơi, tạo trực tiếp bằng Web Audio API (không dùng file âm thanh),
+ * nhờ vậy file HTML xuất cho học sinh vẫn là MỘT file duy nhất.
+ *
+ * 5 âm thanh: 'door' (mở cửa), 'correct' (đúng), 'wrong' (sai),
+ *             'gameOver' (hết mạng), 'victory' (chiến thắng).
+ * Nhạc nền (mỗi mẫu cửa một bản) do MusicPlayer (js/music-player.js) phát; AudioManager chỉ
+ * giữ AudioContext dùng chung và chuyển tiếp các lệnh nhạc nền.
+ *
+ * Lưu ý trình duyệt: AudioContext chỉ được phát tiếng sau khi người dùng đã tương tác
+ * (nhấn chuột / chạm). Gọi unlock() trong các sự kiện nhấn nút. Mọi lỗi âm thanh đều bị bắt
+ * để không làm hỏng trò chơi.
+ */
+(function (global) {
+  'use strict';
+
+  const DG = (global.DetectiveGame = global.DetectiveGame || {});
+
+  const MASTER_VOLUME = 0.35;
+  const NOTE = {
+    G3: 196.0, C4: 261.63, E4: 329.63, G4: 392.0,
+    C5: 523.25, E5: 659.25, G5: 783.99, C6: 1046.5, G6: 1567.98
+  };
+
+  class AudioManager {
+    constructor(win = global) {
+      this.win = win;
+      this.enabled = true;
+      this.context = null;
+      this.master = null;
+      this.unlocked = false; // đã có lần nhấn/chạm của người dùng chưa
+      this.music = DG.MusicPlayer ? new DG.MusicPlayer(this) : null;
+      this.sounds = {
+        door: (ctx, t) => this.playDoor(ctx, t),
+        correct: (ctx, t) => this.playCorrect(ctx, t),
+        wrong: (ctx, t) => this.playWrong(ctx, t),
+        gameOver: (ctx, t) => this.playGameOver(ctx, t),
+        victory: (ctx, t) => this.playVictory(ctx, t)
+      };
+    }
+
+    get names() {
+      return Object.keys(this.sounds);
+    }
+
+    isSupported() {
+      return Boolean(this.win.AudioContext || this.win.webkitAudioContext);
+    }
+
+    setEnabled(enabled) {
+      this.enabled = Boolean(enabled);
+    }
+
+    /** Tạo (nếu cần) và "mở khoá" AudioContext. Gọi trong sự kiện nhấn của người dùng. */
+    unlock() {
+      this.unlocked = true;
+      try {
+        const ctx = this.ensureContext();
+        if (ctx) {
+          // Nếu nhạc nền đã được yêu cầu từ trước (chờ lần nhấn đầu tiên) thì bắt đầu ngay bây giờ.
+          this.resumeContext(ctx).then(() => { if (this.music) this.music.begin(); });
+        }
+      } catch (error) {
+        // Không có âm thanh cũng không sao: trò chơi vẫn chạy bình thường.
+      }
+    }
+
+    ensureContext() {
+      if (this.context) return this.context;
+      const Ctor = this.win.AudioContext || this.win.webkitAudioContext;
+      if (!Ctor) return null;
+      const ctx = new Ctor();
+      const master = ctx.createGain();
+      master.gain.value = MASTER_VOLUME;
+      master.connect(ctx.destination);
+      this.context = ctx;
+      this.master = master;
+      return ctx;
+    }
+
+    /** Trả về Promise (luôn hoàn thành, không bao giờ từ chối). */
+    resumeContext(ctx) {
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        return Promise.resolve(ctx.resume()).catch(() => {});
+      }
+      return Promise.resolve();
+    }
+
+    /* ---------- Nhạc nền (chuyển tiếp tới MusicPlayer) ---------- */
+
+    /** Phát nhạc nền của một mẫu cửa. force: nghe thử, phát cả khi công tắc nhạc nền đang tắt. */
+    startMusic(themeId, force = false) {
+      if (this.music) this.music.start(themeId, force);
+    }
+
+    stopMusic(fade = 0.5) {
+      if (this.music) this.music.stop(fade);
+    }
+
+    setMusicEnabled(enabled) {
+      if (this.music) this.music.setEnabled(enabled);
+    }
+
+    setMusicPaused(paused) {
+      if (this.music) this.music.setPaused(paused);
+    }
+
+    isMusicPlaying() {
+      return Boolean(this.music && this.music.isPlaying());
+    }
+
+    /**
+     * Phát một âm thanh theo tên.
+     * @param {string} name
+     * @param {boolean} [force=false] true: phát cả khi âm thanh đang tắt (dùng cho nút "Nghe thử").
+     * @returns {boolean} true nếu đã lên lịch phát.
+     */
+    play(name, force = false) {
+      if (!force && !this.enabled) return false;
+      const build = this.sounds[name];
+      if (!build) return false;
+      try {
+        const ctx = this.ensureContext();
+        if (!ctx) return false;
+        this.resumeContext(ctx);
+        build(ctx, ctx.currentTime + 0.03);
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    /* ---------- Bộ phận tạo âm ---------- */
+
+    /** Một nốt/âm đơn có đường bao âm lượng (vào nhanh, tắt dần). Trả về oscillator. */
+    tone(ctx, { freq, endFreq, start, duration, type = 'sine', volume = 0.4, attack = 0.015, filterFreq }) {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      if (filterFreq) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = filterFreq;
+        osc.connect(filter);
+        filter.connect(gain);
+      } else {
+        osc.connect(gain);
+      }
+      gain.connect(this.master);
+      osc.start(start);
+      osc.stop(start + duration + 0.05);
+      return osc;
+    }
+
+    /** Tiếng ồn ngắn (tiếng cạch của chốt cửa, tiếng cửa sập nhẹ). */
+    noise(ctx, { start, duration, volume, freq }) {
+      const rate = ctx.sampleRate || 44100;
+      const length = Math.max(1, Math.floor(rate * duration));
+      const buffer = ctx.createBuffer(1, length, rate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = freq;
+      const gain = ctx.createGain();
+      gain.gain.value = volume;
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.master);
+      source.start(start);
+      source.stop(start + duration + 0.02);
+    }
+
+    /* ---------- 5 âm thanh ---------- */
+
+    /** Mở cửa: tiếng cạch chốt, tiếng cửa kẽo kẹt (khoảng 0,7 giây), tiếng cửa dừng lại. */
+    playDoor(ctx, t) {
+      this.noise(ctx, { start: t, duration: 0.05, volume: 0.35, freq: 1500 });
+      const creak = this.tone(ctx, {
+        freq: 90, endFreq: 190, start: t + 0.05, duration: 0.62,
+        type: 'sawtooth', volume: 0.32, attack: 0.08, filterFreq: 650
+      });
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 13;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 9;
+      lfo.connect(lfoGain);
+      lfoGain.connect(creak.frequency);
+      lfo.start(t + 0.05);
+      lfo.stop(t + 0.72);
+      this.noise(ctx, { start: t + 0.68, duration: 0.08, volume: 0.22, freq: 220 });
+    }
+
+    /** Trả lời đúng: bốn nốt đi lên vui tươi và một tiếng lấp lánh. */
+    playCorrect(ctx, t) {
+      [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6].forEach((freq, i) => {
+        this.tone(ctx, { freq, start: t + i * 0.1, duration: 0.3, type: 'triangle', volume: 0.38 });
+      });
+      this.tone(ctx, { freq: NOTE.G6, start: t + 0.4, duration: 0.35, type: 'sine', volume: 0.15 });
+    }
+
+    /** Trả lời sai: hai tiếng "bụp" trầm đi xuống. */
+    playWrong(ctx, t) {
+      this.tone(ctx, { freq: 233, endFreq: 165, start: t, duration: 0.25, type: 'sawtooth', volume: 0.38, filterFreq: 1200 });
+      this.tone(ctx, { freq: 175, endFreq: 110, start: t + 0.22, duration: 0.4, type: 'sawtooth', volume: 0.4, filterFreq: 900 });
+    }
+
+    /** Hết mạng (GAME OVER): giai điệu buồn đi xuống, kết thúc bằng âm trầm kéo dài. */
+    playGameOver(ctx, t) {
+      [[NOTE.G4, 0], [NOTE.E4, 0.32], [NOTE.C4, 0.64]].forEach(([freq, offset]) => {
+        this.tone(ctx, { freq, start: t + offset, duration: 0.3, type: 'triangle', volume: 0.4 });
+      });
+      this.tone(ctx, { freq: NOTE.G3, endFreq: 92, start: t + 0.96, duration: 0.85, type: 'triangle', volume: 0.45 });
+      this.tone(ctx, { freq: 98, endFreq: 55, start: t + 0.96, duration: 0.9, type: 'sawtooth', volume: 0.2, filterFreq: 300 });
+    }
+
+    /** Chiến thắng: khúc kèn ngắn đi lên. */
+    playVictory(ctx, t) {
+      const melody = [
+        [NOTE.C5, 0, 0.14], [NOTE.C5, 0.16, 0.14], [NOTE.C5, 0.32, 0.14], [NOTE.G5, 0.48, 0.4],
+        [NOTE.E5, 0.92, 0.14], [NOTE.G5, 1.08, 0.14], [NOTE.C6, 1.24, 0.7]
+      ];
+      melody.forEach(([freq, offset, duration]) => {
+        this.tone(ctx, { freq, start: t + offset, duration, type: 'square', volume: 0.2, filterFreq: 2500 });
+        this.tone(ctx, { freq: freq / 2, start: t + offset, duration, type: 'triangle', volume: 0.3 });
+      });
+    }
+  }
+
+  DG.AudioManager = AudioManager;
+})(window);
+</script><script>/**
+ * app.js
+ * Điểm khởi động: nối CsvManager, QuestionManager, Game và UIManager.
+ */
+(function (global) {
+  'use strict';
+
+  const DG = global.DetectiveGame;
+  const MAX_LIVES = 3;
+
+  function init() {
+    // Bản xuất cho học sinh: câu hỏi được nhúng sẵn, không có màn hình import CSV.
+    const embedded = global.DETECTIVE_EMBEDDED || null;
+    const needsPapa = !embedded;
+
+    if (typeof global.bootstrap === 'undefined' || (needsPapa && typeof global.Papa === 'undefined')) {
+      const message = needsPapa
+        ? 'Không tải được Bootstrap hoặc Papa Parse từ CDN. Hãy kiểm tra kết nối Internet rồi tải lại trang.'
+        : 'Không tải được Bootstrap từ CDN. Hãy kiểm tra kết nối Internet rồi tải lại trang.';
+      const target = document.getElementById('csvStatus') || document.createElement('div');
+      target.textContent = message;
+      if (!target.parentNode) document.body.prepend(target);
+      console.error(message);
+      return;
+    }
+
+    const ui = new DG.UIManager();
+    const questionManager = new DG.QuestionManager();
+    const game = new DG.Game(questionManager, MAX_LIVES);
+    const audio = new DG.AudioManager(global);
+
+    // Trình duyệt chỉ cho phát tiếng sau lần nhấn/chạm đầu tiên: mở khoá âm thanh ngay lúc đó.
+    const unlockEvents = ['click', 'touchend', 'keydown'];
+    function unlockAudio() {
+      audio.unlock();
+      unlockEvents.forEach((name) => document.removeEventListener(name, unlockAudio, true));
+    }
+    unlockEvents.forEach((name) => document.addEventListener(name, unlockAudio, true));
+
+    // Chuyển sang tab khác của trình duyệt thì tạm dừng nhạc, quay lại thì chơi tiếp.
+    document.addEventListener('visibilitychange', () => audio.setMusicPaused(document.hidden));
+
+    let previewing = false; // đang nghe thử nhạc nền trong tab Cấu hình
+    function setPreview(on) {
+      previewing = on;
+      ui.setMusicPreview(on, on ? DG.MusicThemes.getById(selectedDoorStyleId).name : '');
+    }
+
+    let pendingQuestions = null; // câu hỏi hợp lệ, chờ bấm "Bắt đầu"
+    let pendingFileName = '';    // tên file CSV đang chọn (dùng đặt tên file xuất)
+    let selectedCharacterId = DG.Characters.DEFAULT_ID; // nhân vật do giáo viên chọn
+    let selectedDoorStyleId = DG.DoorStyles.DEFAULT_ID; // mẫu cánh cửa do giáo viên chọn
+    let baseQuestions = null;    // bộ câu hỏi gốc của ván đang chơi (để Chơi lại đảo lại từ đầu)
+    let lastPlaySignature = '';  // cách sắp xếp của lần chơi trước (tránh lặp y hệt)
+    let isExporting = false;
+    let isBusy = false;          // đang chạy hiệu ứng / trả lời một cửa
+    const csvInput = document.getElementById('csvInput');
+
+    /* ----- Import CSV ----- */
+    async function handleFileSelected() {
+      pendingQuestions = null;
+      pendingFileName = '';
+      ui.setStartEnabled(false);
+      ui.clearExportResult();
+      const file = csvInput.files && csvInput.files[0];
+      if (!file) {
+        ui.clearCsvResult();
+        return;
+      }
+      try {
+        const result = await DG.CsvManager.parseFile(file);
+        const warnings = result.warnings.slice();
+        if (result.errors.length === 0) {
+          const locked = DG.QuestionManager.findLockedQuestions(result.questions);
+          if (locked.length > 0) {
+            warnings.push(
+              `Khi bật "Đảo vị trí đáp án", ${locked.length} câu (stt ${locked.join(', ')}) sẽ giữ nguyên vị trí đáp án vì nội dung nhắc tới đáp án theo chữ cái (A/B/C/D) hoặc "các đáp án trên".`
+            );
+          }
+        }
+        ui.showCsvResult({
+          fileName: file.name,
+          questionCount: result.questions.length,
+          errors: result.errors,
+          warnings
+        });
+        if (result.errors.length === 0 && result.questions.length > 0) {
+          pendingQuestions = result.questions;
+          pendingFileName = file.name;
+          ui.setStartEnabled(true);
+        }
+      } catch (error) {
+        console.error(error);
+        ui.showCsvResult({
+          fileName: file.name,
+          questionCount: 0,
+          errors: [error.message || 'Không đọc được file.'],
+          warnings: []
+        });
+      }
+    }
+
+    /* ----- Chơi ----- */
+    /** Nội dung cho biểu tượng "?": bản học sinh lấy từ dữ liệu nhúng, bản giáo viên lấy từ mục Cấu hình. */
+    function getHelpText() {
+      if (embedded) return (embedded.config && embedded.config.helpText) || '';
+      return ui.getConfigHelpText();
+    }
+
+    /** Nhân vật thám tử: bản học sinh lấy từ dữ liệu nhúng, bản giáo viên lấy từ mục Cấu hình. */
+    function getCharacterId() {
+      if (embedded) return (embedded.config && embedded.config.characterId) || DG.Characters.DEFAULT_ID;
+      return selectedCharacterId;
+    }
+
+    /** Mẫu cánh cửa: bản học sinh lấy từ dữ liệu nhúng, bản giáo viên lấy từ mục Cấu hình. */
+    function getDoorStyleId() {
+      if (embedded) return (embedded.config && embedded.config.doorStyleId) || DG.DoorStyles.DEFAULT_ID;
+      return selectedDoorStyleId;
+    }
+
+    /** Bật/tắt âm thanh: bản học sinh lấy từ dữ liệu nhúng, bản giáo viên lấy từ mục Cấu hình. */
+    function getSoundEnabled() {
+      if (embedded) return !embedded.config || embedded.config.soundEnabled !== false;
+      return ui.getSoundEnabled();
+    }
+
+    /** Bật/tắt nhạc nền: bản học sinh lấy từ dữ liệu nhúng, bản giáo viên lấy từ mục Cấu hình. */
+    function getMusicEnabled() {
+      if (embedded) return !embedded.config || embedded.config.musicEnabled !== false;
+      return ui.getMusicEnabled();
+    }
+
+    /** Tuỳ chọn đảo câu hỏi / đáp án: bản học sinh lấy từ dữ liệu nhúng, bản giáo viên lấy từ mục Cấu hình. */
+    function getShuffleSettings() {
+      if (embedded) {
+        const config = embedded.config || {};
+        return { shuffleQuestions: config.shuffleQuestions === true, shuffleAnswers: config.shuffleAnswers === true };
+      }
+      return ui.getShuffleSettings();
+    }
+
+    function persistConfig() {
+      DG.ConfigManager.save(Object.assign({
+        helpText: ui.getConfigHelpText(),
+        characterId: selectedCharacterId,
+        doorStyleId: selectedDoorStyleId,
+        soundEnabled: ui.getSoundEnabled(),
+        musicEnabled: ui.getMusicEnabled()
+      }, ui.getShuffleSettings()));
+    }
+
+    /**
+     * Tạo bộ câu hỏi cho một lần chơi mới (đảo theo cấu hình). Nếu có đảo, thử lại vài lần
+     * để lần chơi này khác lần chơi trước.
+     */
+    function buildPlayQuestions() {
+      const settings = getShuffleSettings();
+      const canVary = settings.shuffleQuestions || settings.shuffleAnswers;
+      let play = DG.QuestionManager.prepare(baseQuestions, settings);
+      for (let attempt = 0; canVary && lastPlaySignature && attempt < 10; attempt += 1) {
+        if (DG.QuestionManager.signature(play) !== lastPlaySignature) break;
+        play = DG.QuestionManager.prepare(baseQuestions, settings);
+      }
+      lastPlaySignature = DG.QuestionManager.signature(play);
+      return play;
+    }
+
+    function refreshStatus() {
+      ui.updateHud(game.getStats());
+      ui.renderHearts(game.lives, game.maxLives);
+    }
+
+    function renderBoard() {
+      ui.renderDoors(questionManager.getAll(), (id) => game.getStatus(id), handleDoorClick);
+      refreshStatus();
+      ui.resetDetective();
+    }
+
+    function startGame() {
+      if (!pendingQuestions) return;
+      baseQuestions = pendingQuestions;
+      questionManager.load(buildPlayQuestions());
+      game.start();
+      isBusy = false;
+      ui.hideEnd();
+      ui.setHelpContent(getHelpText());
+      ui.setCharacter(getCharacterId());
+      ui.setDoorStyle(getDoorStyleId());
+      ui.showScreen('game');
+      renderBoard();
+      global.scrollTo(0, 0);
+      if (previewing) setPreview(false);
+      audio.startMusic(getDoorStyleId());
+    }
+
+    function replayGame() {
+      if (!baseQuestions) return;
+      questionManager.load(buildPlayQuestions());
+      game.start();
+      isBusy = false;
+      ui.hideEnd();
+      renderBoard();
+      global.scrollTo(0, 0);
+      audio.startMusic(getDoorStyleId());
+    }
+
+    function importAnotherCsv() {
+      ui.hideEnd();
+      ui.showScreen('start');
+      csvInput.value = '';
+      pendingQuestions = null;
+      pendingFileName = '';
+      lastPlaySignature = '';
+      audio.stopMusic(0.3);
+      ui.clearCsvResult();
+      ui.setStartEnabled(false);
+    }
+
+    /* ----- Xuất file HTML cho học sinh ----- */
+    async function exportStudentHtml() {
+      if (!pendingQuestions || isExporting) return;
+      isExporting = true;
+      ui.clearExportResult();
+      ui.setExportBusy(true);
+      try {
+        const html = await DG.ExportManager.buildStudentHtml(pendingQuestions, {
+          helpText: ui.getConfigHelpText(),
+          characterId: selectedCharacterId,
+          doorStyleId: selectedDoorStyleId,
+          shuffleQuestions: ui.getShuffleSettings().shuffleQuestions,
+          shuffleAnswers: ui.getShuffleSettings().shuffleAnswers,
+          soundEnabled: ui.getSoundEnabled(),
+          musicEnabled: ui.getMusicEnabled()
+        });
+        const fileName = DG.ExportManager.buildFileName(pendingFileName);
+        DG.ExportManager.download(html, fileName);
+        ui.showExportResult('ok', `✅ Đã xuất file "${fileName}" (${pendingQuestions.length} câu hỏi). Gửi file này cho học sinh, mở bằng trình duyệt có Internet.`);
+      } catch (error) {
+        console.error('Lỗi khi xuất file:', error);
+        ui.showExportResult('err', `❌ ${error.message || 'Không xuất được file.'}`);
+      } finally {
+        isExporting = false;
+        ui.setExportBusy(false);
+        ui.setStartEnabled(Boolean(pendingQuestions));
+      }
+    }
+
+    async function handleDoorClick(id) {
+      if (isBusy) return;
+      const question = game.openDoor(id);
+      if (!question) return;
+      isBusy = true;
+
+      try {
+        await ui.walkTo(id);
+        audio.play('door');
+        await ui.openDoor(id);
+        const choice = await ui.askQuestion(question);
+        const result = game.submitAnswer(id, choice);
+        if (!result) throw new Error('Câu trả lời không hợp lệ.');
+        audio.play(result.isCorrect ? 'correct' : 'wrong');
+
+        ui.updateDoorStatus(id, result.status);
+        ui.updateHud(game.getStats());
+        if (!result.isCorrect) {
+          ui.renderHearts(result.lives, game.maxLives, result.lives);
+          ui.flashDamage();
+        }
+
+        await ui.showFeedback(result);
+        await ui.hideModal();
+
+        if (result.phase !== 'playing') {
+          ui.showEnd(result.phase, game.getStats());
+          audio.stopMusic(0.4);
+          audio.play(result.phase === 'won' ? 'victory' : 'gameOver');
+        }
+      } catch (error) {
+        console.error('Lỗi khi xử lý cửa:', error);
+        game.abortCurrentDoor();
+        ui.updateDoorStatus(id, game.getStatus(id));
+        await ui.hideModal();
+      } finally {
+        isBusy = false;
+      }
+    }
+
+    document.getElementById('btnReplay').addEventListener('click', replayGame);
+    document.getElementById('btnHelp').addEventListener('click', () => {
+      if (!isBusy) ui.showHelp();
+    });
+
+    if (embedded) {
+      // Bản học sinh: nạp câu hỏi nhúng sẵn và vào thẳng màn chơi.
+      if (!Array.isArray(embedded.questions) || embedded.questions.length === 0) {
+        console.error('Dữ liệu câu hỏi nhúng không hợp lệ.');
+        return;
+      }
+      pendingQuestions = embedded.questions;
+      audio.setEnabled(getSoundEnabled());
+      audio.setMusicEnabled(getMusicEnabled());
+      startGame();
+      return;
+    }
+
+    const savedConfig = DG.ConfigManager.load();
+    selectedCharacterId = savedConfig.characterId;
+    selectedDoorStyleId = savedConfig.doorStyleId;
+    ui.setShuffleSettings(savedConfig);
+    ui.setSoundEnabled(savedConfig.soundEnabled);
+    audio.setEnabled(savedConfig.soundEnabled);
+    ui.setMusicEnabled(savedConfig.musicEnabled);
+    audio.setMusicEnabled(savedConfig.musicEnabled);
+    ui.setConfigHelpText(savedConfig.helpText);
+    ui.renderCharacterPicker(selectedCharacterId, (id) => {
+      selectedCharacterId = id;
+      persistConfig();
+    });
+    ui.renderDoorStylePicker(selectedDoorStyleId, (id) => {
+      selectedDoorStyleId = id;
+      persistConfig();
+      if (previewing) {            // đang nghe thử: chuyển ngay sang bản nhạc của mẫu cửa vừa chọn
+        audio.startMusic(id, true);
+        setPreview(true);
+      }
+    });
+    ui.el.configHelpText.addEventListener('input', persistConfig);
+    ui.el.cfgShuffleQuestions.addEventListener('change', persistConfig);
+    ui.el.cfgShuffleAnswers.addEventListener('change', persistConfig);
+    ui.el.cfgSoundEnabled.addEventListener('change', () => {
+      audio.setEnabled(ui.getSoundEnabled());
+      persistConfig();
+    });
+    ui.el.cfgMusicEnabled.addEventListener('change', () => {
+      audio.setMusicEnabled(ui.getMusicEnabled());
+      if (!ui.getMusicEnabled() && previewing) setPreview(false);
+      persistConfig();
+    });
+    // Nghe thử nhạc nền của mẫu cửa đang chọn (bật/tắt); phát cả khi công tắc nhạc nền đang tắt.
+    ui.el.btnMusicPreview.addEventListener('click', () => {
+      if (previewing) {
+        audio.stopMusic(0.3);
+        setPreview(false);
+      } else {
+        audio.unlock();
+        audio.startMusic(selectedDoorStyleId, true);
+        setPreview(true);
+      }
+    });
+    // Rời tab Cấu hình thì dừng nhạc nghe thử.
+    ui.el.startTabs.addEventListener('hide.bs.tab', (event) => {
+      if (previewing && event.target && event.target.id === 'tabConfigBtn') {
+        audio.stopMusic(0.3);
+        setPreview(false);
+      }
+    });
+    // Nút "Nghe thử" trong Cấu hình: phát cả khi công tắc âm thanh đang tắt.
+    document.querySelectorAll('#tabConfig [data-sound]').forEach((button) => {
+      button.addEventListener('click', () => {
+        audio.unlock();
+        audio.play(button.dataset.sound, true);
+      });
+    });
+
+    // Đang xử lý một cửa (đi bộ / trả lời) thì không cho đổi tab.
+    ui.el.startTabs.addEventListener('show.bs.tab', (event) => {
+      if (isBusy) event.preventDefault();
+    });
+
+    csvInput.addEventListener('change', handleFileSelected);
+    document.getElementById('btnStart').addEventListener('click', startGame);
+    document.getElementById('btnExport').addEventListener('click', exportStudentHtml);
+    document.getElementById('btnNewCsv').addEventListener('click', importAnotherCsv);
+
+    ui.showScreen('start');
+    // Trình duyệt có thể giữ lại file đã chọn sau khi tải lại trang.
+    if (csvInput.files && csvInput.files.length > 0) handleFileSelected();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})(window);
+</script></body></html>
